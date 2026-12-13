@@ -1,0 +1,110 @@
+\documentclass[dvisvgm,tikz,border=10pt]{standalone}
+
+\input{../common.tex}
+
+% ==========================================================
+% CLI-02-A — PICKUP INFORMATION
+% ==========================================================
+
+\begin{document}
+
+\begin{tikzpicture}[x=1cm,y=-1cm]
+
+% ==========================================================
+% 01 — SMARTPHONE FRAME
+% ==========================================================
+
+\LFPhoneFrame
+
+\begin{scope}
+
+\clip[rounded corners=22pt]
+    (0.04,0.04) rectangle (8.36,16.76);
+
+% ==========================================================
+% 02 — HEADER AND PROGRESS INDICATOR
+% ==========================================================
+
+\LFHeader
+
+\LFStepper{1}
+
+% ==========================================================
+% 03 — SECTION TITLE
+% ==========================================================
+
+\node[heading]
+    at (0.50,3.70)
+    {Pickup information};
+
+\node[smalltext]
+    at (0.50,4.12)
+    {Where and when should we collect your package?};
+
+% ==========================================================
+% 04 — SENDER INFORMATION
+% ==========================================================
+
+% Sender name
+
+\LFField
+    {4.65}
+    {Sender name}
+    {Mouad Fekkak}
+    {\LFUserIcon}
+
+% Phone number
+
+\LFField
+    {6.00}
+    {Phone number}
+    {+212 6 XX XX XX XX}
+    {\LFPhoneIcon}
+
+% ==========================================================
+% 05 — PICKUP ADDRESS
+% ==========================================================
+
+\LFField
+    {7.35}
+    {Pickup address}
+    {Search for an address}
+    {\LFSearchIcon}
+
+\LFMapButton
+
+% ==========================================================
+% 06 — PICKUP DATE AND TIME
+% ==========================================================
+
+\LFDateTime{Pickup}{10:00}
+
+% Automatically calculated availability window
+
+\LFAvailability
+    {Pickup}
+    {09:45 -- 10:15}
+
+% ==========================================================
+% 07 — ADDITIONAL INSTRUCTIONS
+% ==========================================================
+
+\LFInstructions{Pickup}
+
+% ==========================================================
+% 08 — CONTINUE BUTTON
+% ==========================================================
+
+\LFFooter{1}{Continue}
+
+\end{scope}
+
+% ==========================================================
+% 09 — FIGURE TITLE
+% ==========================================================
+
+\LFCaption{CLI-02-A --- Pickup Information}
+
+\end{tikzpicture}
+
+\end{document}

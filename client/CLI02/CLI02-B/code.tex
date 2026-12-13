@@ -1,0 +1,110 @@
+\documentclass[dvisvgm,tikz,border=10pt]{standalone}
+
+\input{../common.tex}
+
+% ==========================================================
+% CLI-02-B — DROP-OFF INFORMATION
+% ==========================================================
+
+\begin{document}
+
+\begin{tikzpicture}[x=1cm,y=-1cm]
+
+% ==========================================================
+% 01 — SMARTPHONE FRAME
+% ==========================================================
+
+\LFPhoneFrame
+
+\begin{scope}
+
+\clip[rounded corners=22pt]
+    (0.04,0.04) rectangle (8.36,16.76);
+
+% ==========================================================
+% 02 — HEADER AND PROGRESS INDICATOR
+% ==========================================================
+
+\LFHeader
+
+\LFStepper{2}
+
+% ==========================================================
+% 03 — SECTION TITLE
+% ==========================================================
+
+\node[heading]
+    at (0.50,3.70)
+    {Drop-off information};
+
+\node[smalltext]
+    at (0.50,4.12)
+    {Where and when should we deliver your package?};
+
+% ==========================================================
+% 04 — RECIPIENT INFORMATION
+% ==========================================================
+
+% Recipient name
+
+\LFField
+    {4.65}
+    {Recipient name}
+    {Enter recipient name}
+    {\LFUserIcon}
+
+% Phone number
+
+\LFField
+    {6.00}
+    {Phone number}
+    {+212 6 XX XX XX XX}
+    {\LFPhoneIcon}
+
+% ==========================================================
+% 05 — DROP-OFF ADDRESS
+% ==========================================================
+
+\LFField
+    {7.35}
+    {Drop-off address}
+    {Search for an address}
+    {\LFSearchIcon}
+
+\LFMapButton
+
+% ==========================================================
+% 06 — DROP-OFF DATE AND TIME
+% ==========================================================
+
+\LFDateTime{Drop-off}{14:00}
+
+% Automatically calculated availability window
+
+\LFAvailability
+    {Drop-off}
+    {13:45 -- 14:15}
+
+% ==========================================================
+% 07 — ADDITIONAL INSTRUCTIONS
+% ==========================================================
+
+\LFInstructions{Drop-off}
+
+% ==========================================================
+% 08 — NAVIGATION BUTTONS
+% ==========================================================
+
+\LFFooter{2}{Continue}
+
+\end{scope}
+
+% ==========================================================
+% 09 — FIGURE TITLE
+% ==========================================================
+
+\LFCaption{CLI-02-B --- Drop-off Information}
+
+\end{tikzpicture}
+
+\end{document}

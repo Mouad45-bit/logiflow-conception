@@ -1,0 +1,625 @@
+% ==========================================================
+% LOGIFLOW — CLI-02 SHARED COMPONENTS
+% ==========================================================
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+
+\usetikzlibrary{
+    calc,
+    positioning,
+    shapes.geometric,
+    arrows.meta
+}
+
+\renewcommand{\familydefault}{\sfdefault}
+
+% ==========================================================
+% DESIGN SYSTEM
+% ==========================================================
+
+\definecolor{primary}{HTML}{173B67}
+\definecolor{primarycontainer}{HTML}{DCE8F8}
+\definecolor{background}{HTML}{F6F8FC}
+\definecolor{surface}{HTML}{FFFFFF}
+\definecolor{foreground}{HTML}{1E293B}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{bordercolor}{HTML}{CBD5E1}
+\definecolor{success}{HTML}{15803D}
+\definecolor{successbg}{HTML}{DCFCE7}
+\definecolor{warning}{HTML}{B45309}
+\definecolor{error}{HTML}{B91C1C}
+\definecolor{framecolor}{HTML}{334155}
+\definecolor{inactive}{HTML}{E2E8F0}
+
+% ==========================================================
+% STYLES
+% ==========================================================
+
+\tikzset{
+    heading/.style={
+        font=\bfseries\Large,
+        text=foreground,
+        anchor=west,
+        inner sep=0pt
+    },
+    bodytext/.style={
+        font=\small,
+        text=foreground,
+        anchor=west,
+        inner sep=0pt
+    },
+    smalltext/.style={
+        font=\footnotesize,
+        text=muted,
+        anchor=west,
+        inner sep=0pt
+    },
+    tinytext/.style={
+        font=\scriptsize,
+        text=muted,
+        anchor=west,
+        inner sep=0pt
+    },
+    fieldlabel/.style={
+        font=\footnotesize\bfseries,
+        text=foreground,
+        anchor=west,
+        inner sep=0pt
+    },
+    inputfield/.style={
+        fill=surface,
+        draw=bordercolor,
+        rounded corners=5pt,
+        line width=0.45pt
+    },
+    icon/.style={
+        line width=0.85pt,
+        line cap=round,
+        line join=round
+    }
+}
+
+% ==========================================================
+% ICONS
+% ==========================================================
+
+% Arrow left
+
+\newcommand{\LFBackIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw
+            (0.17,0) -- (-0.17,0)
+            -- (-0.04,-0.13);
+        \draw (-0.17,0) -- (-0.04,0.13);
+    \end{scope}
+}
+
+% Arrow right
+
+\newcommand{\LFNextIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw
+            (-0.17,0) -- (0.17,0)
+            -- (0.04,-0.13);
+        \draw (0.17,0) -- (0.04,0.13);
+    \end{scope}
+}
+
+% Close
+
+\newcommand{\LFCloseIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw (-0.12,-0.12) -- (0.12,0.12);
+        \draw (0.12,-0.12) -- (-0.12,0.12);
+    \end{scope}
+}
+
+% Check
+
+\newcommand{\LFCheckIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw
+            (-0.12,0) --
+            (-0.035,0.09) --
+            (0.14,-0.12);
+    \end{scope}
+}
+
+% User
+
+\newcommand{\LFUserIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw (0,-0.09) circle (0.075);
+        \draw
+            (-0.15,0.16)
+            .. controls (-0.15,-0.02)
+                and (0.15,-0.02) ..
+            (0.15,0.16);
+    \end{scope}
+}
+
+% Phone
+
+\newcommand{\LFPhoneIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw[rounded corners=1pt]
+            (-0.15,-0.15) --
+            (-0.05,-0.15) --
+            (0,-0.06) --
+            (-0.06,0)
+            .. controls (-0.025,0.055)
+                and (0.02,0.09) ..
+            (0.06,0.10) --
+            (0.12,0.04) --
+            (0.19,0.10) --
+            (0.17,0.19)
+            .. controls (-0.05,0.20)
+                and (-0.19,0.02) ..
+            (-0.15,-0.15) -- cycle;
+    \end{scope}
+}
+
+% Search
+
+\newcommand{\LFSearchIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw (-0.035,-0.035) circle (0.115);
+        \draw (0.05,0.05) -- (0.16,0.16);
+    \end{scope}
+}
+
+% Location pin
+
+\newcommand{\LFPinIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw
+            (0,0.19)
+            .. controls (-0.08,0.07)
+                and (-0.15,-0.015) ..
+            (-0.15,-0.075)
+            .. controls (-0.15,-0.27)
+                and (0.15,-0.27) ..
+            (0.15,-0.075)
+            .. controls (0.15,-0.015)
+                and (0.08,0.07) ..
+            (0,0.19);
+
+        \draw (0,-0.075) circle (0.05);
+    \end{scope}
+}
+
+% Calendar
+
+\newcommand{\LFCalendarIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw[rounded corners=1pt]
+            (-0.16,-0.14) rectangle (0.16,0.16);
+
+        \draw (-0.16,-0.025) -- (0.16,-0.025);
+        \draw (-0.08,-0.19) -- (-0.08,-0.09);
+        \draw (0.08,-0.19) -- (0.08,-0.09);
+    \end{scope}
+}
+
+% Clock
+
+\newcommand{\LFClockIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw (0,0) circle (0.16);
+        \draw (0,-0.09) -- (0,0) -- (0.075,0.045);
+    \end{scope}
+}
+
+% Chevron down
+
+\newcommand{\LFChevronDown}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw
+            (-0.10,-0.045) --
+            (0,0.055) --
+            (0.10,-0.045);
+    \end{scope}
+}
+
+% Fragile package
+
+\newcommand{\LFFragileIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw
+            (-0.11,-0.18) --
+            (0.11,-0.18)
+            .. controls (0.15,0.02)
+                and (0.05,0.04) ..
+            (0,0.04)
+            .. controls (-0.05,0.04)
+                and (-0.15,0.02) ..
+            (-0.11,-0.18);
+
+        \draw (0,0.04) -- (0,0.19);
+        \draw (-0.09,0.19) -- (0.09,0.19);
+    \end{scope}
+}
+
+% ==========================================================
+% SMARTPHONE FRAME
+% ==========================================================
+
+\newcommand{\LFPhoneFrame}{
+    \filldraw[
+        fill=background,
+        draw=framecolor,
+        line width=1.5pt,
+        rounded corners=22pt
+    ]
+        (0,0) rectangle (8.4,16.8);
+}
+
+% ==========================================================
+% STATUS BAR
+% ==========================================================
+
+\newcommand{\LFStatusBar}{
+
+    \node[
+        font=\footnotesize\bfseries,
+        text=foreground,
+        anchor=west
+    ] at (0.55,0.45) {09:41};
+
+    % Signal
+
+    \foreach \i/\h in {
+        0/0.07,
+        1/0.11,
+        2/0.16,
+        3/0.21
+    }{
+        \fill[foreground,rounded corners=0.3pt]
+            ({6.48+0.085*\i},{0.55-\h})
+            rectangle
+            ({6.535+0.085*\i},0.55);
+    }
+
+    % Wi-Fi
+
+    \begin{scope}[shift={(7.05,0.50)}]
+        \draw[foreground,icon]
+            (-0.15,-0.10)
+            .. controls (-0.07,-0.20)
+                and (0.07,-0.20) ..
+            (0.15,-0.10);
+
+        \draw[foreground,icon]
+            (-0.09,-0.045)
+            .. controls (-0.035,-0.11)
+                and (0.035,-0.11) ..
+            (0.09,-0.045);
+
+        \fill[foreground]
+            (0,0.025) circle (0.025);
+    \end{scope}
+
+    % Battery
+
+    \draw[
+        foreground,
+        rounded corners=1pt,
+        line width=0.65pt
+    ]
+        (7.39,0.33) rectangle (7.84,0.55);
+
+    \fill[foreground,rounded corners=0.5pt]
+        (7.43,0.37) rectangle (7.78,0.51);
+
+    \fill[foreground]
+        (7.86,0.39) rectangle (7.91,0.49);
+}
+
+% ==========================================================
+% HEADER
+% ==========================================================
+
+\newcommand{\LFHeader}{
+
+    \LFStatusBar
+
+    \node[
+        anchor=west,
+        font=\Large\bfseries,
+        text=primary,
+        inner sep=0pt
+    ] at (0.50,1.25) {New delivery};
+
+    \LFCloseIcon{7.55}{1.25}{muted}
+
+    \draw[bordercolor,line width=0.45pt]
+        (0,1.85) -- (8.4,1.85);
+}
+
+% ==========================================================
+% STEPPER
+% Argument: current step (1, 2 or 3)
+% ==========================================================
+
+\newcommand{\LFStepper}[1]{
+
+    \draw[bordercolor,line width=0.8pt]
+        (1.40,2.42) -- (7.00,2.42);
+
+    \ifnum#1>1\relax
+        \draw[success,line width=0.8pt]
+            (1.40,2.42) -- (4.20,2.42);
+    \fi
+
+    \ifnum#1>2\relax
+        \draw[success,line width=0.8pt]
+            (4.20,2.42) -- (7.00,2.42);
+    \fi
+
+    \foreach \n/\xx/\lbl in {
+        1/1.40/Pickup,
+        2/4.20/Drop-off,
+        3/7.00/Package
+    }{
+
+        \ifnum\n<#1\relax
+
+            % Completed step
+
+            \fill[successbg]
+                (\xx,2.42) circle (0.27);
+
+            \LFCheckIcon{\xx}{2.42}{success}
+
+            \node[
+                font=\scriptsize,
+                text=success
+            ] at (\xx,2.94) {\lbl};
+
+        \else
+
+            \ifnum\n=#1\relax
+
+                % Current step
+
+                \fill[primary]
+                    (\xx,2.42) circle (0.27);
+
+                \node[
+                    font=\footnotesize\bfseries,
+                    text=white
+                ] at (\xx,2.42) {\n};
+
+                \node[
+                    font=\scriptsize\bfseries,
+                    text=primary
+                ] at (\xx,2.94) {\lbl};
+
+            \else
+
+                % Upcoming step
+
+                \fill[inactive]
+                    (\xx,2.42) circle (0.27);
+
+                \node[
+                    font=\footnotesize,
+                    text=muted
+                ] at (\xx,2.42) {\n};
+
+                \node[
+                    font=\scriptsize,
+                    text=muted
+                ] at (\xx,2.94) {\lbl};
+
+            \fi
+
+        \fi
+    }
+
+    \draw[bordercolor,line width=0.45pt]
+        (0.50,3.25) -- (7.90,3.25);
+}
+
+% ==========================================================
+% TEXT INPUT
+%
+% #1: vertical position
+% #2: label
+% #3: value
+% #4: icon command
+% ==========================================================
+
+\newcommand{\LFField}[4]{
+
+    \node[fieldlabel]
+        at (0.50,#1) {#2};
+
+    \draw[inputfield]
+        (0.50,{#1+0.24})
+        rectangle
+        (7.90,{#1+1.08});
+
+    #4{0.88}{#1+0.66}{muted}
+
+    \node[smalltext]
+        at (1.25,{#1+0.66}) {#3};
+}
+
+% ==========================================================
+% MAP SELECTION BUTTON
+% ==========================================================
+
+\newcommand{\LFMapButton}{
+
+    \fill[primarycontainer,rounded corners=5pt]
+        (0.50,8.55) rectangle (7.90,9.26);
+
+    \LFPinIcon{2.05}{8.90}{primary}
+
+    \node[
+        font=\footnotesize\bfseries,
+        text=primary,
+        anchor=west,
+        inner sep=0pt
+    ] at (2.40,8.90)
+        {Select location on map};
+}
+
+% ==========================================================
+% DATE AND TIME INPUTS
+%
+% #1: Pickup or Drop-off
+% #2: selected time
+% ==========================================================
+
+\newcommand{\LFDateTime}[2]{
+
+    \node[fieldlabel]
+        at (0.50,9.62) {#1 date \& time};
+
+    % Date
+
+    \draw[inputfield]
+        (0.50,9.86) rectangle (4.85,10.70);
+
+    \LFCalendarIcon{0.88}{10.28}{muted}
+
+    \node[bodytext]
+        at (1.25,10.28) {15 Dec 2026};
+
+    % Time
+
+    \draw[inputfield]
+        (5.05,9.86) rectangle (7.90,10.70);
+
+    \LFClockIcon{5.44}{10.28}{muted}
+
+    \node[bodytext]
+        at (5.82,10.28) {#2};
+}
+
+% ==========================================================
+% AVAILABILITY WINDOW
+%
+% #1: Pickup or Drop-off
+% #2: calculated interval
+% ==========================================================
+
+\newcommand{\LFAvailability}[2]{
+
+    \fill[primarycontainer,rounded corners=6pt]
+        (0.50,11.00) rectangle (7.90,12.30);
+
+    \node[smalltext]
+        at (0.82,11.30)
+        {#1 availability window};
+
+    \node[
+        anchor=west,
+        font=\large\bfseries,
+        text=primary,
+        inner sep=0pt
+    ] at (0.82,11.72) {#2};
+
+    \node[tinytext]
+        at (0.82,12.07)
+        {30 minutes (\(\pm 15\) min)};
+}
+
+% ==========================================================
+% INSTRUCTIONS FIELD
+%
+% #1: Pickup or Drop-off
+% ==========================================================
+
+\newcommand{\LFInstructions}[1]{
+
+    \node[fieldlabel]
+        at (0.50,12.76)
+        {#1 instructions (optional)};
+
+    \draw[inputfield]
+        (0.50,13.00) rectangle (7.90,14.35);
+
+    \node[smalltext]
+        at (0.82,13.37)
+        {Additional instructions...};
+}
+
+% ==========================================================
+% FOOTER BUTTONS
+%
+% #1: current step
+% #2: primary button label
+% ==========================================================
+
+\newcommand{\LFFooter}[2]{
+
+    \fill[surface]
+        (0,14.75) rectangle (8.4,16.8);
+
+    \draw[bordercolor,line width=0.45pt]
+        (0,14.75) -- (8.4,14.75);
+
+    \ifnum#1=1\relax
+
+        % Full-width Continue button
+
+        \fill[primary,rounded corners=6pt]
+            (0.50,15.08) rectangle (7.90,15.98);
+
+        \node[
+            font=\small\bfseries,
+            text=white
+        ] at (4.20,15.53) {#2};
+
+    \else
+
+        % Back button
+
+        \draw[
+            inputfield,
+            draw=primary,
+            line width=0.65pt
+        ]
+            (0.50,15.08) rectangle (2.65,15.98);
+
+        \node[
+            font=\small\bfseries,
+            text=primary
+        ] at (1.575,15.53) {Back};
+
+        % Primary button
+
+        \fill[primary,rounded corners=6pt]
+            (2.90,15.08) rectangle (7.90,15.98);
+
+        \node[
+            font=\small\bfseries,
+            text=white
+        ] at (5.40,15.53) {#2};
+
+    \fi
+
+    % Smartphone home indicator
+
+    \fill[foreground,rounded corners=2pt]
+        (3.05,16.51) rectangle (5.35,16.61);
+}
+
+% ==========================================================
+% FIGURE TITLE
+% ==========================================================
+
+\newcommand{\LFCaption}[1]{
+
+    \node[
+        font=\small\bfseries,
+        text=foreground,
+        align=center
+    ] at (4.20,17.40) {#1};
+}
