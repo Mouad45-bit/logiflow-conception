@@ -1,0 +1,242 @@
+\documentclass[dvisvgm,tikz,border=10pt]{standalone}
+
+\input{common.tex}
+
+% ==========================================================
+% CLI-04 — ADVANCED FILTERS
+% ==========================================================
+
+% ==========================================================
+% CHECKBOX COMPONENT
+%
+% #1: horizontal position
+% #2: vertical position
+% #3: label
+% #4: selected (0 or 1)
+% ==========================================================
+
+\newcommand{\LFCheckbox}[4]{
+
+    \begin{scope}[shift={(#1,#2)}]
+
+        \ifnum#4=1\relax
+
+            \filldraw[
+                fill=primary,
+                draw=primary,
+                rounded corners=1.5pt,
+                line width=0.65pt
+            ] (-0.13,-0.13) rectangle (0.13,0.13);
+
+            \draw[
+                white,
+                line width=0.85pt,
+                line cap=round,
+                line join=round
+            ]
+                (-0.08,0) --
+                (-0.025,0.055) --
+                (0.08,-0.065);
+
+        \else
+
+            \draw[
+                bordercolor,
+                rounded corners=1.5pt,
+                line width=0.75pt
+            ] (-0.13,-0.13) rectangle (0.13,0.13);
+
+        \fi
+
+        \node[bodytext]
+            at (0.34,0) {#3};
+
+    \end{scope}
+}
+
+% ==========================================================
+% RADIO BUTTON COMPONENT
+%
+% #1: horizontal position
+% #2: vertical position
+% #3: label
+% #4: selected (0 or 1)
+% ==========================================================
+
+\newcommand{\LFRadioButton}[4]{
+
+    \begin{scope}[shift={(#1,#2)}]
+
+        \ifnum#4=1\relax
+
+            \draw[primary,line width=0.85pt]
+                (0,0) circle (0.13);
+
+            \fill[primary]
+                (0,0) circle (0.075);
+
+        \else
+
+            \draw[bordercolor,line width=0.75pt]
+                (0,0) circle (0.13);
+
+        \fi
+
+        \node[bodytext]
+            at (0.34,0) {#3};
+
+    \end{scope}
+}
+
+% ==========================================================
+% DOCUMENT
+% ==========================================================
+
+\begin{document}
+
+\begin{tikzpicture}[x=1cm,y=-1cm]
+
+% ==========================================================
+% 01 — BACKGROUND INTERFACE
+% ==========================================================
+
+\LFDeliveriesScreen
+
+% ==========================================================
+% 02 — MODAL OVERLAY
+% ==========================================================
+
+\begin{scope}
+
+\clip[rounded corners=22pt]
+    (0.04,0.04) rectangle (8.36,16.76);
+
+\fill[
+    foreground,
+    opacity=0.40
+]
+    (0,0) rectangle (8.4,16.8);
+
+% ==========================================================
+% 03 — BOTTOM SHEET
+% ==========================================================
+
+\fill[
+    surface,
+    rounded corners=14pt
+]
+    (0.12,4.40) rectangle (8.28,17.20);
+
+% Drag handle
+
+\fill[bordercolor,rounded corners=2pt]
+    (3.55,4.63) rectangle (4.85,4.73);
+
+% ==========================================================
+% 04 — FILTERS HEADER
+% ==========================================================
+
+\node[
+    anchor=west,
+    font=\Large\bfseries,
+    text=foreground,
+    inner sep=0pt
+] at (0.65,5.25) {Filters};
+
+\node[
+    anchor=east,
+    font=\footnotesize\bfseries,
+    text=primary,
+    inner sep=0pt
+] at (7.75,5.25) {Reset};
+
+\draw[bordercolor,line width=0.45pt]
+    (0.65,5.65) -- (7.75,5.65);
+
+% ==========================================================
+% 05 — DELIVERY STATUS
+% ==========================================================
+
+\node[filterheading]
+    at (0.65,6.04) {Delivery status};
+
+\LFCheckbox{0.85}{6.50}{All statuses}{1}
+
+\LFCheckbox{0.85}{7.00}{Pending}{0}
+
+\LFCheckbox{0.85}{7.50}{Scheduled}{0}
+
+\LFCheckbox{0.85}{8.00}{Picking up}{0}
+
+\LFCheckbox{0.85}{8.50}{In transit}{0}
+
+\LFCheckbox{0.85}{9.00}{Delivered}{0}
+
+\LFCheckbox{0.85}{9.50}{Cancelled}{0}
+
+\LFCheckbox{0.85}{10.00}{Failed}{0}
+
+% Divider
+
+\draw[bordercolor,line width=0.4pt]
+    (0.65,10.35) -- (7.75,10.35);
+
+% ==========================================================
+% 06 — DATE RANGE
+% ==========================================================
+
+\node[filterheading]
+    at (0.65,10.73) {Date range};
+
+\LFRadioButton{0.85}{11.20}{All time}{1}
+
+\LFRadioButton{0.85}{11.70}{Last 7 days}{0}
+
+\LFRadioButton{0.85}{12.20}{Last 30 days}{0}
+
+\LFRadioButton{0.85}{12.70}{Custom range}{0}
+
+% Divider
+
+\draw[bordercolor,line width=0.4pt]
+    (0.65,13.05) -- (7.75,13.05);
+
+% ==========================================================
+% 07 — SORT BY
+% ==========================================================
+
+\node[filterheading]
+    at (0.65,13.43) {Sort by};
+
+\LFRadioButton{0.85}{13.90}{Most recent}{1}
+
+\LFRadioButton{0.85}{14.40}{Oldest first}{0}
+
+% ==========================================================
+% 08 — APPLY FILTERS BUTTON
+% ==========================================================
+
+\fill[primary,rounded corners=6pt]
+    (0.65,15.08) rectangle (7.75,15.98);
+
+\node[
+    font=\small\bfseries,
+    text=white
+] at (4.20,15.53) {Apply filters};
+
+% Smartphone home indicator
+
+\fill[foreground,rounded corners=2pt]
+    (3.05,16.51) rectangle (5.35,16.61);
+
+\end{scope}
+
+% ==========================================================
+% 09 — FIGURE TITLE
+% ==========================================================
+
+\LFCaption{CLI-04 --- Advanced Filters}
+
+\end{tikzpicture}
+
+\end{document}
