@@ -1,0 +1,911 @@
+% ==========================================================
+% CLI-05 — DELIVERY DETAILS
+% Shared interface components
+% ==========================================================
+
+\input{../../CLI02/common.tex}
+
+% ==========================================================
+% STYLES
+% ==========================================================
+
+\definecolor{warningbg}{HTML}{FEF3C7}
+\definecolor{errorbg}{HTML}{FEE2E2}
+
+\tikzset{
+    detailcard/.style={
+        fill=surface,
+        draw=bordercolor,
+        rounded corners=8pt,
+        line width=0.45pt
+    },
+    detailtitle/.style={
+        font=\small\bfseries,
+        text=foreground,
+        anchor=west,
+        inner sep=0pt
+    }
+}
+
+% ==========================================================
+% ADDITIONAL ICONS
+% ==========================================================
+
+% Back arrow
+
+\newcommand{\LFDetailBackIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw (0.18,0) -- (-0.18,0);
+        \draw
+            (-0.04,-0.14) --
+            (-0.18,0) --
+            (-0.04,0.14);
+    \end{scope}
+}
+
+% Chevron right
+
+\newcommand{\LFDetailChevronRight}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw
+            (-0.055,-0.10) --
+            (0.055,0) --
+            (-0.055,0.10);
+    \end{scope}
+}
+
+% Pickup point
+
+\newcommand{\LFDetailPickupIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw (0,0) circle (0.15);
+        \fill[#3] (0,0) circle (0.055);
+    \end{scope}
+}
+
+% Package
+
+\newcommand{\LFDetailPackageIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw
+            (0,-0.19) --
+            (0.18,-0.09) --
+            (0.18,0.10) --
+            (0,0.20) --
+            (-0.18,0.10) --
+            (-0.18,-0.09) -- cycle;
+
+        \draw
+            (-0.18,-0.09) --
+            (0,0.01) --
+            (0.18,-0.09);
+
+        \draw (0,0.01) -- (0,0.20);
+        \draw (-0.09,-0.14) -- (0.09,-0.04);
+    \end{scope}
+}
+
+% Truck
+
+\newcommand{\LFDetailTruckIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw[rounded corners=0.5pt]
+            (-0.25,-0.17) rectangle (0.05,0.10);
+
+        \draw
+            (0.05,-0.09) --
+            (0.17,-0.09) --
+            (0.26,0.02) --
+            (0.26,0.10) --
+            (0.05,0.10);
+
+        \draw (-0.15,0.13) circle (0.06);
+        \draw (0.18,0.13) circle (0.06);
+    \end{scope}
+}
+
+% Flag
+
+\newcommand{\LFDetailFlagIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw (-0.10,0.17) -- (-0.10,-0.17);
+
+        \draw
+            (-0.10,-0.17) --
+            (0.14,-0.17) --
+            (0.06,-0.06) --
+            (0.14,0.05) --
+            (-0.10,0.05);
+    \end{scope}
+}
+
+% History
+
+\newcommand{\LFDetailHistoryIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+
+        \draw
+            (-0.15,-0.045)
+            .. controls (-0.15,-0.20)
+                and (0.17,-0.22) ..
+            (0.17,0)
+            .. controls (0.17,0.20)
+                and (-0.13,0.22) ..
+            (-0.16,0.07);
+
+        \draw
+            (-0.15,-0.18) --
+            (-0.15,-0.045) --
+            (-0.025,-0.045);
+
+        \draw (0,-0.09) -- (0,0) -- (0.075,0.045);
+
+    \end{scope}
+}
+
+% ==========================================================
+% HEADER
+% ==========================================================
+
+\newcommand{\LFDetailsHeader}{
+
+    \LFStatusBar
+
+    \LFDetailBackIcon{0.82}{1.25}{primary}
+
+    \node[
+        anchor=west,
+        font=\Large\bfseries,
+        text=primary,
+        inner sep=0pt
+    ] at (1.28,1.25)
+        {Delivery details};
+
+    \draw[bordercolor,line width=0.45pt]
+        (0,1.85) -- (8.4,1.85);
+}
+
+% ==========================================================
+% DELIVERY DATA
+%
+% #1: delivery variant
+%
+% 1 = Pending
+% 2 = In transit
+% 3 = Delivered
+% ==========================================================
+
+\newcommand{\LFDetailsData}[1]{
+
+    \ifcase#1\relax
+
+    \or
+
+        % Pending
+
+        \def\LFCurrentStatus{Pending}
+        \def\LFStatusColor{warning}
+        \def\LFStatusBackground{warningbg}
+        \def\LFCompletedSteps{1}
+        \def\LFProgressMessage{Waiting for driver assignment.}
+        \def\LFProgressIcon{\LFClockIcon}
+        \def\LFProgressBackground{warningbg}
+        \def\LFProgressColor{warning}
+        \def\LFTimelineCount{1}
+
+    \or
+
+        % In transit
+
+        \def\LFCurrentStatus{In transit}
+        \def\LFStatusColor{primary}
+        \def\LFStatusBackground{primarycontainer}
+        \def\LFCompletedSteps{3}
+        \def\LFProgressMessage{Your package is on its way.}
+        \def\LFProgressIcon{\LFDetailTruckIcon}
+        \def\LFProgressBackground{primarycontainer}
+        \def\LFProgressColor{primary}
+        \def\LFTimelineCount{4}
+
+    \or
+
+        % Delivered
+
+        \def\LFCurrentStatus{Delivered}
+        \def\LFStatusColor{success}
+        \def\LFStatusBackground{successbg}
+        \def\LFCompletedSteps{4}
+        \def\LFProgressMessage{Your package has been delivered.}
+        \def\LFProgressIcon{\LFCheckIcon}
+        \def\LFProgressBackground{successbg}
+        \def\LFProgressColor{success}
+        \def\LFTimelineCount{5}
+
+    \fi
+}
+
+% ==========================================================
+% DELIVERY OVERVIEW
+% ==========================================================
+
+\newcommand{\LFDeliveryOverview}{
+
+    \draw[detailcard]
+        (0.50,2.10) rectangle (7.90,4.05);
+
+    \node[smalltext]
+        at (0.82,2.43)
+        {Delivery reference};
+
+    % Dynamic status badge
+
+    \node[
+        anchor=east,
+        font=\footnotesize\bfseries,
+        text=\LFStatusColor,
+        fill=\LFStatusBackground,
+        rounded corners=4pt,
+        inner xsep=6pt,
+        inner ysep=4pt
+    ] at (7.56,2.46)
+        {\LFCurrentStatus};
+
+    % Reference
+
+    \node[
+        anchor=west,
+        font=\Large\bfseries,
+        text=primary,
+        inner sep=0pt
+    ] at (0.82,2.90)
+        {\#DLV-00125};
+
+    \node[smalltext]
+        at (0.82,3.25)
+        {Created on 12 Dec 2026};
+
+    \draw[bordercolor,line width=0.4pt]
+        (0.82,3.48) -- (7.56,3.48);
+
+    % Price
+
+    \node[smalltext]
+        at (0.82,3.77)
+        {Delivery price};
+
+    \node[
+        anchor=east,
+        font=\large\bfseries,
+        text=primary,
+        inner sep=0pt
+    ] at (7.56,3.77)
+        {45.00 MAD};
+}
+
+% ==========================================================
+% DELIVERY PROGRESS
+% ==========================================================
+
+\newcommand{\LFDeliveryProgress}{
+
+    \draw[detailcard]
+        (0.50,4.25) rectangle (7.90,6.65);
+
+    \node[detailtitle]
+        at (0.82,4.60)
+        {Delivery progress};
+
+    % Progress connectors
+
+    \draw[bordercolor,line width=0.8pt]
+        (1.40,5.15) -- (7.00,5.15);
+
+    \foreach \n/\xx/\lbl in {
+        1/1.40/Confirmed,
+        2/3.27/Scheduled,
+        3/5.13/Picked up,
+        4/7.00/Delivered
+    }{
+
+        \ifnum\n<\LFCompletedSteps\relax
+
+            \draw[success,line width=0.8pt]
+                (\xx,5.15) --
+                ({\xx+1.86},5.15);
+
+        \fi
+    }
+
+    % Progress steps
+
+    \foreach \n/\xx/\lbl in {
+        1/1.40/Confirmed,
+        2/3.27/Scheduled,
+        3/5.13/Picked up,
+        4/7.00/Delivered
+    }{
+
+        \ifnum\n>\LFCompletedSteps\relax
+
+            \fill[inactive]
+                (\xx,5.15) circle (0.24);
+
+            \ifnum\n=4\relax
+                \LFDetailFlagIcon{\xx}{5.15}{muted}
+            \else
+                \node[
+                    font=\scriptsize,
+                    text=muted
+                ] at (\xx,5.15) {\n};
+            \fi
+
+            \node[
+                font=\scriptsize,
+                text=muted
+            ] at (\xx,5.62) {\lbl};
+
+        \else
+
+            \fill[successbg]
+                (\xx,5.15) circle (0.24);
+
+            \LFCheckIcon{\xx}{5.15}{success}
+
+            \node[
+                font=\scriptsize,
+                text=success
+            ] at (\xx,5.62) {\lbl};
+
+        \fi
+    }
+
+    % Dynamic information message
+
+    \fill[
+        \LFProgressBackground,
+        rounded corners=5pt
+    ]
+        (0.82,5.92) rectangle (7.56,6.40);
+
+    \LFProgressIcon
+        {1.10}{6.16}{\LFProgressColor}
+
+    \node[
+        anchor=west,
+        font=\footnotesize\bfseries,
+        text=\LFProgressColor,
+        inner sep=0pt
+    ] at (1.47,6.16)
+        {\LFProgressMessage};
+}
+
+% ==========================================================
+% ASSIGNED DRIVER
+%
+% #1: delivery variant
+% ==========================================================
+
+\newcommand{\LFAssignedDriver}[1]{
+
+    \draw[detailcard]
+        (0.50,6.85) rectangle (7.90,8.55);
+
+    \node[detailtitle]
+        at (0.82,7.19)
+        {Assigned driver};
+
+    % Driver avatar
+
+    \fill[primarycontainer]
+        (1.20,7.92) circle (0.39);
+
+    \LFUserIcon{1.20}{7.92}{primary}
+
+    \ifnum#1=1\relax
+
+        % No driver assigned
+
+        \node[detailtitle]
+            at (1.80,7.73)
+            {Not assigned yet};
+
+        \node[smalltext]
+            at (1.80,8.10)
+            {We are arranging your delivery.};
+
+    \else
+
+        % Assigned driver
+
+        \node[detailtitle]
+            at (1.80,7.61)
+            {Youssef A.};
+
+        \node[smalltext]
+            at (1.80,7.93)
+            {Delivery driver};
+
+        \node[smalltext]
+            at (1.80,8.22)
+            {Renault Kangoo};
+
+        % Contact available only during delivery
+
+        \ifnum#1=2\relax
+
+            \draw[
+                primary,
+                line width=0.65pt
+            ]
+                (7.10,7.92) circle (0.34);
+
+            \LFPhoneIcon{7.10}{7.92}{primary}
+
+        \fi
+
+    \fi
+}
+
+% ==========================================================
+% INFORMATION CARD HEADER
+%
+% #1: vertical position
+% #2: section title
+% #3: section icon
+% #4: expanded (0 or 1)
+% ==========================================================
+
+\newcommand{\LFDetailCardHeader}[4]{
+
+    #3{0.90}{#1}{primary}
+
+    \node[detailtitle]
+        at (1.25,#1) {#2};
+
+    \ifnum#4=1\relax
+
+        \LFChevronDown{7.48}{#1}{muted}
+
+    \else
+
+        \LFDetailChevronRight{7.48}{#1}{muted}
+
+    \fi
+}
+
+% ==========================================================
+% PICKUP INFORMATION — EXPANDED
+% ==========================================================
+
+\newcommand{\LFDetailPickupCard}{
+
+    \draw[detailcard]
+        (0.50,8.75) rectangle (7.90,10.95);
+
+    \LFDetailCardHeader
+        {9.10}
+        {Pickup information}
+        {\LFDetailPickupIcon}
+        {1}
+
+    \draw[bordercolor,line width=0.4pt]
+        (0.82,9.40) -- (7.56,9.40);
+
+    \node[bodytext]
+        at (0.82,9.69)
+        {Rabat, Agdal};
+
+    \node[smalltext]
+        at (0.82,10.00)
+        {13 Dec 2026 \(\cdot\) 09:45 -- 10:15};
+
+    \node[smalltext]
+        at (0.82,10.32)
+        {Sender: Mouad Fekkak};
+
+    \node[
+        font=\scriptsize,
+        text=muted,
+        anchor=east,
+        inner sep=0pt
+    ] at (7.56,10.32)
+        {+212 6 XX XX XX XX};
+
+    \node[smalltext]
+        at (0.82,10.65)
+        {Instructions: None};
+}
+
+% ==========================================================
+% DROP-OFF INFORMATION — COLLAPSED
+% ==========================================================
+
+\newcommand{\LFDetailDropoffCard}{
+
+    \draw[detailcard]
+        (0.50,11.15) rectangle (7.90,12.45);
+
+    \LFDetailCardHeader
+        {11.49}
+        {Drop-off information}
+        {\LFPinIcon}
+        {0}
+
+    \node[bodytext]
+        at (0.82,11.85)
+        {Sal\'e, Technopolis};
+
+    \node[smalltext]
+        at (0.82,12.16)
+        {13 Dec 2026 \(\cdot\) 10:45 -- 11:15};
+}
+
+% ==========================================================
+% PACKAGE INFORMATION — COLLAPSED
+% ==========================================================
+
+\newcommand{\LFDetailPackageCard}{
+
+    \draw[detailcard]
+        (0.50,12.65) rectangle (7.90,13.95);
+
+    \LFDetailCardHeader
+        {12.99}
+        {Package information}
+        {\LFDetailPackageIcon}
+        {0}
+
+    \node[bodytext]
+        at (0.82,13.35)
+        {Electronics \(\cdot\) 2.5 kg};
+
+    \node[smalltext]
+        at (0.82,13.66)
+        {40 \(\times\) 30 \(\times\) 10 cm
+         \(\cdot\) Fragile};
+}
+
+% ==========================================================
+% TIMELINE EVENT
+%
+% #1: vertical position
+% #2: event label
+% #3: event date
+% #4: description
+% #5: marker color
+% #6: connector (0 or 1)
+% ==========================================================
+
+\newcommand{\LFTimelineEvent}[6]{
+
+    \begin{scope}[shift={(0,#1)}]
+
+        \ifnum#6=1\relax
+
+            \draw[bordercolor,line width=0.65pt]
+                (1.02,0.10) -- (1.02,0.96);
+
+        \fi
+
+        \fill[#5]
+            (1.02,0) circle (0.095);
+
+        \node[detailtitle]
+            at (1.35,0)
+            {#2};
+
+        \node[smalltext]
+            at (1.35,0.30)
+            {#3};
+
+        \node[tinytext]
+            at (1.35,0.57)
+            {#4};
+
+    \end{scope}
+}
+
+% ==========================================================
+% DELIVERY TIMELINE
+%
+% #1: delivery variant
+% #2: expanded (0 = collapsed, 1 = expanded)
+% ==========================================================
+
+\newcommand{\LFDeliveryTimeline}[2]{
+
+    \ifnum#2=0\relax
+
+        % ==================================================
+        % COLLAPSED TIMELINE
+        % ==================================================
+
+        \draw[detailcard]
+            (0.50,14.15) rectangle (7.90,14.70);
+
+        \LFDetailCardHeader
+            {14.425}
+            {Delivery timeline}
+            {\LFDetailHistoryIcon}
+            {0}
+
+    \else
+
+        % ==================================================
+        % EXPANDED TIMELINE
+        % ==================================================
+
+        \pgfmathsetmacro{\LFTimelineBottom}{
+            15.03 + 0.96 * \LFTimelineCount
+        }
+
+        \draw[detailcard]
+            (0.50,14.15)
+            rectangle
+            (7.90,\LFTimelineBottom);
+
+        % Header with downward chevron
+
+        \LFDetailCardHeader
+            {14.50}
+            {Delivery timeline}
+            {\LFDetailHistoryIcon}
+            {1}
+
+        \draw[bordercolor,line width=0.4pt]
+            (0.82,14.78) -- (7.56,14.78);
+
+        \def\LFEventY{15.10}
+
+        % --------------------------------------------------
+        % Delivered event
+        % --------------------------------------------------
+
+        \ifnum#1=3\relax
+
+            \LFTimelineEvent
+                {\LFEventY}
+                {Delivered}
+                {13 Dec 2026 \(\cdot\) 11:04}
+                {Package delivered successfully.}
+                {success}
+                {1}
+
+            \pgfmathsetmacro{\LFEventY}{
+                \LFEventY+0.96
+            }
+
+        \fi
+
+        % --------------------------------------------------
+        % In transit and earlier events
+        % --------------------------------------------------
+
+        \ifnum#1>1\relax
+
+            \ifnum#1=2\relax
+                \def\LFEventColor{primary}
+            \else
+                \def\LFEventColor{success}
+            \fi
+
+            \LFTimelineEvent
+                {\LFEventY}
+                {In transit}
+                {13 Dec 2026 \(\cdot\) 10:08}
+                {Package collected successfully.}
+                {\LFEventColor}
+                {1}
+
+            \pgfmathsetmacro{\LFEventY}{
+                \LFEventY+0.96
+            }
+
+            \LFTimelineEvent
+                {\LFEventY}
+                {Picking up}
+                {13 Dec 2026 \(\cdot\) 09:40}
+                {Driver on the way to pickup.}
+                {success}
+                {1}
+
+            \pgfmathsetmacro{\LFEventY}{
+                \LFEventY+0.96
+            }
+
+            \LFTimelineEvent
+                {\LFEventY}
+                {Scheduled}
+                {12 Dec 2026 \(\cdot\) 16:30}
+                {Delivery assigned and scheduled.}
+                {success}
+                {1}
+
+            \pgfmathsetmacro{\LFEventY}{
+                \LFEventY+0.96
+            }
+
+        \fi
+
+        % --------------------------------------------------
+        % Confirmed event
+        % --------------------------------------------------
+
+        \LFTimelineEvent
+            {\LFEventY}
+            {Confirmed}
+            {12 Dec 2026 \(\cdot\) 14:20}
+            {Delivery request created.}
+            {success}
+            {0}
+
+    \fi
+}
+
+% ==========================================================
+% DYNAMIC FOOTER
+%
+% #1: delivery variant
+% ==========================================================
+
+\newcommand{\LFDetailsFooter}[1]{
+
+    \fill[surface]
+        (0,14.85) rectangle (8.4,16.8);
+
+    \draw[bordercolor,line width=0.45pt]
+        (0,14.85) -- (8.4,14.85);
+
+    \ifcase#1\relax
+
+    \or
+
+        % Pending — Cancellation available
+
+        \draw[
+            fill=surface,
+            draw=error,
+            rounded corners=6pt,
+            line width=0.75pt
+        ]
+            (0.50,15.15) rectangle (7.90,16.05);
+
+        \node[
+            font=\small\bfseries,
+            text=error
+        ] at (4.20,15.60)
+            {Cancel delivery};
+
+    \or
+
+        % In transit — GPS tracking available
+
+        \fill[primary,rounded corners=6pt]
+            (0.50,15.15) rectangle (7.90,16.05);
+
+        \node[
+            font=\small\bfseries,
+            text=white
+        ] at (4.20,15.60)
+            {Track delivery};
+
+    \or
+
+        % Delivered — No further action
+
+        \fill[successbg,rounded corners=6pt]
+            (0.50,15.15) rectangle (7.90,16.05);
+
+        \LFCheckIcon{2.15}{15.60}{success}
+
+        \node[
+            font=\small\bfseries,
+            text=success
+        ] at (4.50,15.60)
+            {Delivery completed};
+
+    \fi
+
+    % Smartphone home indicator
+
+    \fill[foreground,rounded corners=2pt]
+        (3.05,16.51) rectangle (5.35,16.61);
+}
+
+% ==========================================================
+% COMPLETE DELIVERY DETAILS INTERFACE
+%
+% #1: vertical scroll offset (optional)
+% #2: delivery variant (1, 2 or 3)
+% #3: timeline expanded (0 or 1)
+% ==========================================================
+
+\newcommand{\LFDetailsScreen}[3][0]{
+
+    % Load data for the selected variant.
+
+    \LFDetailsData{#2}
+
+    % Smartphone frame
+
+    \LFPhoneFrame
+
+    \begin{scope}
+
+    \clip[rounded corners=22pt]
+        (0.04,0.04) rectangle (8.36,16.76);
+
+    % ======================================================
+    % SCROLLABLE CONTENT
+    % ======================================================
+
+    \begin{scope}
+
+    \clip
+        (0.40,1.86) rectangle (8.17,14.85);
+
+    \begin{scope}[shift={(0,-#1)}]
+
+        \LFDeliveryOverview
+
+        \LFDeliveryProgress
+
+        \LFAssignedDriver{#2}
+
+        \LFDetailPickupCard
+
+        \LFDetailDropoffCard
+
+        \LFDetailPackageCard
+
+        \LFDeliveryTimeline{#2}{#3}
+
+    \end{scope}
+
+    \end{scope}
+
+    % ======================================================
+    % SCROLL INDICATOR
+    % Displayed only when the timeline is expanded.
+    % ======================================================
+
+    \ifnum#3=1\relax
+
+        \pgfmathsetmacro{\LFContentEnd}{
+            15.03 + 0.96 * \LFTimelineCount
+        }
+
+        \pgfmathsetmacro{\LFScrollMaximum}{
+            max(0.01,\LFContentEnd+0.20-14.85)
+        }
+
+        \pgfmathsetmacro{\LFThumbHeight}{
+            12.50 * 12.99 / (12.99+\LFScrollMaximum)
+        }
+
+        \pgfmathsetmacro{\LFThumbTop}{
+            2.10 +
+            min(1,max(0,#1/\LFScrollMaximum)) *
+            (12.50-\LFThumbHeight)
+        }
+
+        \fill[bordercolor,rounded corners=1pt]
+            (8.07,2.10) rectangle (8.12,14.60);
+
+        \fill[muted,rounded corners=1pt]
+            (8.07,\LFThumbTop)
+            rectangle
+            (8.12,{\LFThumbTop+\LFThumbHeight});
+
+    \fi
+
+    % ======================================================
+    % FIXED HEADER AND FOOTER
+    % ======================================================
+
+    \LFDetailsHeader
+
+    \LFDetailsFooter{#2}
+
+    \end{scope}
+}
