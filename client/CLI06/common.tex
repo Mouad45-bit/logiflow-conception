@@ -1,0 +1,1034 @@
+% ==========================================================
+% LOGIFLOW — CLI-06 LIVE TRACKING
+% Shared interface components
+% ==========================================================
+
+\input{../../CLI02/common.tex}
+
+% ==========================================================
+% MAP COLORS
+% ==========================================================
+
+\definecolor{mapbg}{HTML}{ECEFE8}
+\definecolor{mapbuilding}{HTML}{E0E3DA}
+\definecolor{mapbuildingborder}{HTML}{D8DCD2}
+\definecolor{mappark}{HTML}{D5E5C9}
+\definecolor{mapwater}{HTML}{C8E1EA}
+\definecolor{maproadborder}{HTML}{D1D5CE}
+\definecolor{maplabel}{HTML}{7C857B}
+\definecolor{secondaryroute}{HTML}{94A3B8}
+
+% ==========================================================
+% STYLES
+% ==========================================================
+
+\tikzset{
+    mapcontrol/.style={
+        fill=surface,
+        draw=bordercolor,
+        rounded corners=5pt,
+        line width=0.45pt
+    },
+    mapmarkerlabel/.style={
+        fill=surface,
+        draw=bordercolor,
+        rounded corners=4pt,
+        line width=0.35pt,
+        font=\scriptsize\bfseries,
+        text=foreground,
+        inner xsep=5pt,
+        inner ysep=4pt
+    }
+}
+
+% ==========================================================
+% ADDITIONAL ICONS
+% ==========================================================
+
+% Back arrow
+
+\newcommand{\LFTrackingBackIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw (0.18,0) -- (-0.18,0);
+
+        \draw
+            (-0.04,-0.14) --
+            (-0.18,0) --
+            (-0.04,0.14);
+    \end{scope}
+}
+
+% Truck
+
+\newcommand{\LFTrackingTruckIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+
+        \draw[rounded corners=0.5pt]
+            (-0.25,-0.16) rectangle (0.04,0.10);
+
+        \draw
+            (0.04,-0.09) --
+            (0.17,-0.09) --
+            (0.26,0.02) --
+            (0.26,0.10) --
+            (0.04,0.10);
+
+        \draw (-0.15,0.14) circle (0.055);
+        \draw (0.18,0.14) circle (0.055);
+
+    \end{scope}
+}
+
+% Recenter icon
+
+\newcommand{\LFRecenterIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+
+        \draw (0,0) circle (0.14);
+        \fill[#3] (0,0) circle (0.045);
+
+        \draw (0,-0.22) -- (0,-0.14);
+        \draw (0,0.14) -- (0,0.22);
+        \draw (-0.22,0) -- (-0.14,0);
+        \draw (0.14,0) -- (0.22,0);
+
+    \end{scope}
+}
+
+% ==========================================================
+% TRACKING DATA
+%
+% #1: tracking phase
+%
+% 1 = Picking up
+% 2 = In transit
+% ==========================================================
+
+\newcommand{\LFTrackingData}[1]{
+
+    \ifnum#1=1\relax
+
+        \def\LFTrackingStatus{Picking up}
+
+        \def\LFTrackingTime{09:40}
+
+        \def\LFTrackingMessage{
+            Your driver is heading to the pickup location.
+        }
+
+        \def\LFETALabel{Estimated pickup}
+
+        \def\LFETAValue{09:52}
+
+        \def\LFRemainingTime{12 min remaining}
+
+        \def\LFRemainingDistance{3.2 km}
+
+        \def\LFAvailabilityLabel{
+            Pickup availability window
+        }
+
+        \def\LFAvailabilityValue{09:45 -- 10:15}
+
+    \else
+
+        \def\LFTrackingStatus{In transit}
+
+        \def\LFTrackingTime{10:12}
+
+        \def\LFTrackingMessage{
+            Your package is on its way.
+        }
+
+        \def\LFETALabel{Estimated drop-off}
+
+        \def\LFETAValue{10:58}
+
+        \def\LFRemainingTime{46 min remaining}
+
+        \def\LFRemainingDistance{12.4 km}
+
+        \def\LFAvailabilityLabel{
+            Drop-off availability window
+        }
+
+        \def\LFAvailabilityValue{10:45 -- 11:15}
+
+    \fi
+}
+
+% ==========================================================
+% HEADER
+% ==========================================================
+
+\newcommand{\LFTrackingHeader}{
+
+    \fill[surface]
+        (0,0) rectangle (8.4,1.85);
+
+    \LFStatusBar
+
+    % Replace the default status bar time.
+
+    \fill[surface]
+        (0.35,0.18) rectangle (2.00,0.75);
+
+    \node[
+        font=\footnotesize\bfseries,
+        text=foreground,
+        anchor=west
+    ] at (0.55,0.45)
+        {\LFTrackingTime};
+
+    % Back button
+
+    \LFTrackingBackIcon{0.82}{1.25}{primary}
+
+    % Header title
+
+    \node[
+        anchor=west,
+        font=\Large\bfseries,
+        text=primary,
+        inner sep=0pt
+    ] at (1.28,1.25)
+        {Live tracking};
+
+    % Live indicator
+
+    \fill[success]
+        (6.66,1.25) circle (0.075);
+
+    \node[
+        font=\footnotesize\bfseries,
+        text=success,
+        anchor=west,
+        inner sep=0pt
+    ] at (6.86,1.25)
+        {Live};
+
+    \draw[bordercolor,line width=0.45pt]
+        (0,1.85) -- (8.4,1.85);
+}
+
+% ==========================================================
+% DELIVERY OVERVIEW
+% ==========================================================
+
+\newcommand{\LFTrackingOverview}{
+
+    \fill[surface]
+        (0,1.85) rectangle (8.4,3.05);
+
+    % Delivery reference
+
+    \node[
+        font=\small\bfseries,
+        text=foreground,
+        anchor=west,
+        inner sep=0pt
+    ] at (0.50,2.22)
+        {\#DLV-00125};
+
+    % Delivery status
+
+    \node[
+        font=\footnotesize\bfseries,
+        text=primary,
+        fill=primarycontainer,
+        rounded corners=4pt,
+        anchor=east,
+        inner xsep=6pt,
+        inner ysep=4pt
+    ] at (7.90,2.22)
+        {\LFTrackingStatus};
+
+    % Contextual message
+
+    \node[smalltext]
+        at (0.50,2.72)
+        {\LFTrackingMessage};
+
+    \draw[bordercolor,line width=0.45pt]
+        (0,3.05) -- (8.4,3.05);
+}
+
+% ==========================================================
+% MAP ROAD COMPONENT
+%
+% #1: TikZ road path
+% ==========================================================
+
+\newcommand{\LFMapRoad}[1]{
+
+    % Road border
+
+    \draw[
+        maproadborder,
+        line width=9pt,
+        line cap=round,
+        line join=round
+    ] #1;
+
+    % Road surface
+
+    \draw[
+        white,
+        line width=7pt,
+        line cap=round,
+        line join=round
+    ] #1;
+}
+
+% ==========================================================
+% MAP BACKGROUND
+%
+% Coordinates are local to the map.
+% ==========================================================
+
+\newcommand{\LFMapBackground}{
+
+    \fill[mapbg]
+        (0,0) rectangle (8.4,11.70);
+
+    % ------------------------------------------------------
+    % URBAN BLOCKS
+    % ------------------------------------------------------
+
+    \begin{scope}[shift={(0.10,0.10)},rotate=12]
+
+        \foreach \xx in {
+            -3,-1.7,-0.4,0.9,2.2,
+            3.5,4.8,6.1,7.4,8.7,10
+        }{
+
+            \foreach \yy in {
+                -2,-0.9,0.2,1.3,2.4,3.5,
+                4.6,5.7,6.8,7.9,9,10.1,11.2,12.3
+            }{
+
+                \filldraw[
+                    fill=mapbuilding,
+                    draw=mapbuildingborder,
+                    rounded corners=1.5pt,
+                    line width=0.25pt
+                ]
+                    (\xx,\yy)
+                    rectangle
+                    ({\xx+1.05},{\yy+0.85});
+
+            }
+        }
+
+    \end{scope}
+
+    % ------------------------------------------------------
+    % GREEN AREAS
+    % ------------------------------------------------------
+
+    \fill[mappark,rounded corners=4pt]
+        (0.20,1.45) --
+        (1.75,1.15) --
+        (2.60,2.30) --
+        (1.10,3.00) --
+        (0.10,2.35) -- cycle;
+
+    \fill[mappark,rounded corners=4pt]
+        (6.10,5.00) --
+        (7.40,4.65) --
+        (8.35,5.60) --
+        (7.90,7.00) --
+        (6.40,6.75) -- cycle;
+
+    \fill[mappark,rounded corners=4pt]
+        (0.20,9.10) --
+        (1.40,8.85) --
+        (2.45,9.60) --
+        (1.75,11.25) --
+        (0.20,10.70) -- cycle;
+
+    % ------------------------------------------------------
+    % RIVER
+    % ------------------------------------------------------
+
+    \draw[
+        mapwater,
+        line width=21pt,
+        line cap=round
+    ]
+        (4.95,-0.50)
+        .. controls (4.30,1.20)
+            and (5.65,2.70) ..
+        (4.95,4.30)
+        .. controls (4.35,5.80)
+            and (5.90,7.35) ..
+        (5.15,9.10)
+        .. controls (4.60,10.20)
+            and (5.15,11.50) ..
+        (5.55,12.20);
+
+    % ------------------------------------------------------
+    % SECONDARY ROADS
+    % ------------------------------------------------------
+
+    \LFMapRoad{
+        (-0.50,0.75) --
+        (2.55,1.80) --
+        (3.40,3.10) --
+        (6.00,3.05) --
+        (8.80,4.10)
+    }
+
+    \LFMapRoad{
+        (1.55,-0.30) --
+        (2.55,1.80) --
+        (2.70,6.20) --
+        (3.10,7.20) --
+        (4.00,10.80) --
+        (4.15,12.00)
+    }
+
+    \LFMapRoad{
+        (-0.50,4.10) --
+        (1.55,4.00) --
+        (3.55,4.70) --
+        (6.25,5.40) --
+        (8.80,5.95)
+    }
+
+    \LFMapRoad{
+        (7.35,0.90) --
+        (6.85,2.10) --
+        (6.25,5.40) --
+        (7.10,8.55) --
+        (7.65,12.00)
+    }
+
+    \LFMapRoad{
+        (-0.30,9.10) --
+        (2.30,9.70) --
+        (4.00,10.80) --
+        (7.10,8.55) --
+        (8.80,8.90)
+    }
+
+    % ------------------------------------------------------
+    % MAIN ROUTE ROADS
+    % ------------------------------------------------------
+
+    \LFMapRoad{
+        (-0.50,5.10) --
+        (1.00,5.30) --
+        (2.70,6.20) --
+        (3.10,7.20) --
+        (2.00,7.70) --
+        (-0.30,8.20)
+    }
+
+    \LFMapRoad{
+        (2.70,6.20) --
+        (3.55,4.70) --
+        (4.15,3.45) --
+        (6.00,3.05) --
+        (6.85,2.10) --
+        (7.35,0.90)
+    }
+
+    % ------------------------------------------------------
+    % MAP LABELS
+    % ------------------------------------------------------
+
+    \node[
+        font=\small\bfseries,
+        text=maplabel
+    ] at (1.15,3.48) {RABAT};
+
+    \node[
+        font=\small\bfseries,
+        text=maplabel
+    ] at (6.20,0.65) {SAL\'E};
+
+    \node[
+        font=\scriptsize,
+        text=maplabel
+    ] at (1.20,4.60) {Agdal};
+
+    \node[
+        font=\scriptsize,
+        text=maplabel
+    ] at (6.70,3.80) {Technopolis};
+}
+
+% ==========================================================
+% ROUTE COMPONENTS
+% ==========================================================
+
+% Active route
+
+\newcommand{\LFActiveRoute}[1]{
+
+    \draw[
+        white,
+        line width=6pt,
+        line cap=round,
+        line join=round
+    ] #1;
+
+    \draw[
+        primary,
+        line width=3.7pt,
+        line cap=round,
+        line join=round
+    ] #1;
+}
+
+% Secondary route
+
+\newcommand{\LFSecondaryRoute}[1]{
+
+    \draw[
+        secondaryroute,
+        line width=2.3pt,
+        densely dashed,
+        line cap=round,
+        line join=round
+    ] #1;
+}
+
+% ==========================================================
+% DRIVER LOCATION MARKER
+%
+% #1: horizontal position
+% #2: vertical position
+% ==========================================================
+
+\newcommand{\LFDriverMarker}[2]{
+
+    % Position halo
+
+    \fill[primary,opacity=0.13]
+        (#1,#2) circle (0.68);
+
+    % Main marker
+
+    \filldraw[
+        fill=primary,
+        draw=white,
+        line width=1.5pt
+    ]
+        (#1,#2) circle (0.43);
+
+    \LFTrackingTruckIcon{#1}{#2}{white}
+}
+
+% ==========================================================
+% PICKUP MARKER
+%
+% #1: tracking phase
+% ==========================================================
+
+\newcommand{\LFPickupMarker}[1]{
+
+    \ifnum#1=1\relax
+
+        % Pickup not completed
+
+        \filldraw[
+            fill=primary,
+            draw=white,
+            line width=1.3pt
+        ]
+            (2.00,7.70) circle (0.34);
+
+        \node[
+            font=\small\bfseries,
+            text=white
+        ] at (2.00,7.70) {P};
+
+        \node[mapmarkerlabel]
+            at (2.00,8.25)
+            {Pickup point};
+
+    \else
+
+        % Pickup completed
+
+        \filldraw[
+            fill=success,
+            draw=white,
+            line width=1.3pt
+        ]
+            (2.00,7.70) circle (0.34);
+
+        \LFCheckIcon{2.00}{7.70}{white}
+
+        \node[mapmarkerlabel]
+            at (2.00,8.25)
+            {Picked up};
+
+    \fi
+}
+
+% ==========================================================
+% DROP-OFF MARKER
+% ==========================================================
+
+\newcommand{\LFDropoffMarker}{
+
+    \begin{scope}[shift={(6.85,2.10)}]
+
+        \filldraw[
+            fill=primary,
+            draw=white,
+            line width=1.1pt
+        ]
+            (0,0)
+            .. controls (-0.12,-0.15)
+                and (-0.29,-0.30) ..
+            (-0.29,-0.45)
+            .. controls (-0.29,-0.82)
+                and (0.29,-0.82) ..
+            (0.29,-0.45)
+            .. controls (0.29,-0.30)
+                and (0.12,-0.15) ..
+            (0,0) -- cycle;
+
+        \fill[white]
+            (0,-0.45) circle (0.085);
+
+    \end{scope}
+
+    \node[mapmarkerlabel]
+        at (5.40,1.50)
+        {Drop-off point};
+}
+
+% ==========================================================
+% MAP ROUTES AND MARKERS
+%
+% #1: tracking phase
+% ==========================================================
+
+\newcommand{\LFTrackingRoutes}[1]{
+
+    \ifnum#1=1\relax
+
+        % --------------------------------------------------
+        % PICKING UP
+        % --------------------------------------------------
+
+        % Indicative future route
+
+        \LFSecondaryRoute{
+            (2.00,7.70) --
+            (3.10,7.20) --
+            (2.70,6.20) --
+            (3.55,4.70) --
+            (4.15,3.45) --
+            (6.00,3.05) --
+            (6.85,2.10)
+        }
+
+        % Current route to pickup
+
+        \LFActiveRoute{
+            (1.00,5.30) --
+            (2.70,6.20) --
+            (3.10,7.20) --
+            (2.00,7.70)
+        }
+
+        \LFPickupMarker{1}
+
+        \LFDropoffMarker
+
+        \LFDriverMarker{1.00}{5.30}
+
+    \else
+
+        % --------------------------------------------------
+        % IN TRANSIT
+        % --------------------------------------------------
+
+        % Already completed route
+
+        \LFSecondaryRoute{
+            (2.00,7.70) --
+            (3.10,7.20) --
+            (2.70,6.20) --
+            (3.55,4.70)
+        }
+
+        % Remaining route to drop-off
+
+        \LFActiveRoute{
+            (3.55,4.70) --
+            (4.15,3.45) --
+            (6.00,3.05) --
+            (6.85,2.10)
+        }
+
+        \LFPickupMarker{2}
+
+        \LFDropoffMarker
+
+        \LFDriverMarker{3.55}{4.70}
+
+    \fi
+}
+
+% ==========================================================
+% MAP CONTROLS
+% ==========================================================
+
+\newcommand{\LFTrackingMapControls}{
+
+    % Zoom in
+
+    \draw[mapcontrol]
+        (7.30,5.30) rectangle (8.05,6.05);
+
+    \draw[primary,icon]
+        (7.51,5.675) -- (7.84,5.675);
+
+    \draw[primary,icon]
+        (7.675,5.51) -- (7.675,5.84);
+
+    % Zoom out
+
+    \draw[mapcontrol]
+        (7.30,6.20) rectangle (8.05,6.95);
+
+    \draw[primary,icon]
+        (7.51,6.575) -- (7.84,6.575);
+
+    % Recenter
+
+    \draw[
+        mapcontrol,
+        fill=primarycontainer
+    ]
+        (7.30,7.10) rectangle (8.05,7.85);
+
+    \LFRecenterIcon{7.675}{7.475}{primary}
+}
+
+% ==========================================================
+% GPS UPDATE INDICATOR
+% ==========================================================
+
+\newcommand{\LFGPSUpdateIndicator}{
+
+    \draw[mapcontrol]
+        (0.30,0.30) rectangle (3.95,0.93);
+
+    \fill[success]
+        (0.57,0.615) circle (0.065);
+
+    \node[
+        font=\scriptsize,
+        text=foreground,
+        anchor=west,
+        inner sep=0pt
+    ] at (0.77,0.615)
+        {Updated just now};
+}
+
+% ==========================================================
+% COMPLETE MAP
+%
+% #1: tracking phase
+% #2: bottom sheet state (0 or 1)
+% ==========================================================
+
+\newcommand{\LFTrackingMap}[2]{
+
+    \begin{scope}[shift={(0,3.05)}]
+
+        \ifnum#2=1\relax
+
+            \clip
+                (0,0) rectangle (8.4,8.60);
+
+        \else
+
+            \clip
+                (0,0) rectangle (8.4,11.10);
+
+        \fi
+
+        \LFMapBackground
+
+        \LFTrackingRoutes{#1}
+
+        \LFTrackingMapControls
+
+        \LFGPSUpdateIndicator
+
+        % The map is illustrative, not a real GPS map.
+
+        \ifnum#2=1\relax
+
+            \node[
+                font=\tiny,
+                text=maplabel,
+                anchor=west,
+                inner sep=0pt
+            ] at (0.15,8.42)
+                {Illustrative map};
+
+        \else
+
+            \node[
+                font=\tiny,
+                text=maplabel,
+                anchor=west,
+                inner sep=0pt
+            ] at (0.15,10.88)
+                {Illustrative map};
+
+        \fi
+
+    \end{scope}
+}
+
+% ==========================================================
+% ETA INFORMATION
+%
+% #1: vertical position
+% ==========================================================
+
+\newcommand{\LFTrackingETA}[1]{
+
+    \begin{scope}[shift={(0,#1)}]
+
+        % ETA label
+
+        \node[smalltext]
+            at (0.50,0)
+            {\LFETALabel};
+
+        % ETA value
+
+        \node[
+            anchor=west,
+            font=\LARGE\bfseries,
+            text=primary,
+            inner sep=0pt
+        ] at (0.50,0.50)
+            {\LFETAValue};
+
+        % Remaining time
+
+        \node[smalltext]
+            at (0.50,0.96)
+            {\LFRemainingTime};
+
+        % Remaining distance label
+
+        \node[
+            anchor=east,
+            font=\footnotesize,
+            text=muted,
+            inner sep=0pt
+        ] at (7.90,0)
+            {Remaining distance};
+
+        % Remaining distance value
+
+        \node[
+            anchor=east,
+            font=\Large\bfseries,
+            text=primary,
+            inner sep=0pt
+        ] at (7.90,0.50)
+            {\LFRemainingDistance};
+
+    \end{scope}
+}
+
+% ==========================================================
+% AVAILABILITY WINDOW
+% ==========================================================
+
+\newcommand{\LFTrackingAvailability}{
+
+    \fill[
+        primarycontainer,
+        rounded corners=6pt
+    ]
+        (0.50,13.65) rectangle (7.90,14.50);
+
+    \LFClockIcon{0.90}{14.075}{primary}
+
+    \node[
+        font=\scriptsize\bfseries,
+        text=primary,
+        anchor=west,
+        inner sep=0pt
+    ] at (1.27,13.88)
+        {\LFAvailabilityLabel};
+
+    \node[
+        font=\small\bfseries,
+        text=primary,
+        anchor=west,
+        inner sep=0pt
+    ] at (1.27,14.22)
+        {\LFAvailabilityValue};
+}
+
+% ==========================================================
+% DRIVER INFORMATION
+% ==========================================================
+
+\newcommand{\LFTrackingDriver}{
+
+    \draw[bordercolor,line width=0.45pt]
+        (0.50,14.75) -- (7.90,14.75);
+
+    % Driver avatar
+
+    \fill[primarycontainer]
+        (1.00,15.40) circle (0.43);
+
+    \LFUserIcon{1.00}{15.40}{primary}
+
+    % Driver name
+
+    \node[
+        font=\small\bfseries,
+        text=foreground,
+        anchor=west,
+        inner sep=0pt
+    ] at (1.65,15.22)
+        {Youssef A.};
+
+    % Vehicle
+
+    \node[smalltext]
+        at (1.65,15.60)
+        {Renault Kangoo};
+
+    % Contact driver
+
+    \draw[
+        primary,
+        line width=0.65pt
+    ]
+        (7.35,15.40) circle (0.37);
+
+    \LFPhoneIcon{7.35}{15.40}{primary}
+}
+
+% ==========================================================
+% BOTTOM SHEET
+%
+% #1: expanded (0 or 1)
+% ==========================================================
+
+\newcommand{\LFTrackingBottomSheet}[1]{
+
+    \ifnum#1=1\relax
+
+        % ==================================================
+        % EXPANDED
+        % ==================================================
+
+        \fill[
+            surface,
+            rounded corners=12pt
+        ]
+            (0,11.65) rectangle (8.4,17.20);
+
+        % Drag handle
+
+        \fill[bordercolor,rounded corners=2pt]
+            (3.55,11.91) rectangle (4.85,12.01);
+
+        % ETA and remaining distance
+
+        \LFTrackingETA{12.35}
+
+        % Availability window
+
+        \LFTrackingAvailability
+
+        % Driver information
+
+        \LFTrackingDriver
+
+    \else
+
+        % ==================================================
+        % COLLAPSED
+        % ==================================================
+
+        \fill[
+            surface,
+            rounded corners=12pt
+        ]
+            (0,14.15) rectangle (8.4,17.20);
+
+        % Drag handle
+
+        \fill[bordercolor,rounded corners=2pt]
+            (3.55,14.41) rectangle (4.85,14.51);
+
+        % ETA and remaining distance
+
+        \LFTrackingETA{14.85}
+
+    \fi
+
+    % Smartphone home indicator
+
+    \fill[foreground,rounded corners=2pt]
+        (3.05,16.51) rectangle (5.35,16.61);
+}
+
+% ==========================================================
+% COMPLETE LIVE TRACKING INTERFACE
+%
+% #1: tracking phase
+%     1 = Picking up
+%     2 = In transit
+%
+% #2: bottom sheet state
+%     0 = Collapsed
+%     1 = Expanded
+% ==========================================================
+
+\newcommand{\LFTrackingScreen}[2]{
+
+    % Load phase-specific information.
+
+    \LFTrackingData{#1}
+
+    % Smartphone frame
+
+    \LFPhoneFrame
+
+    \begin{scope}
+
+        \clip[rounded corners=22pt]
+            (0.04,0.04) rectangle (8.36,16.76);
+
+        % Map and route
+
+        \LFTrackingMap{#1}{#2}
+
+        % Fixed header
+
+        \LFTrackingHeader
+
+        % Delivery reference and current status
+
+        \LFTrackingOverview
+
+        % Bottom sheet
+
+        \LFTrackingBottomSheet{#2}
+
+    \end{scope}
+}
