@@ -1,0 +1,581 @@
+\documentclass[dvisvgm,tikz,border=10pt]{standalone}
+
+% ==========================================================
+% PACKAGES
+% ==========================================================
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+
+\usetikzlibrary{
+    calc,
+    positioning,
+    shapes.geometric,
+    arrows.meta
+}
+
+\renewcommand{\familydefault}{\sfdefault}
+
+% ==========================================================
+% DESIGN SYSTEM — LOGIFLOW
+% ==========================================================
+
+\definecolor{primary}{HTML}{173B67}
+\definecolor{primarycontainer}{HTML}{DCE8F8}
+\definecolor{background}{HTML}{F6F8FC}
+\definecolor{surface}{HTML}{FFFFFF}
+\definecolor{foreground}{HTML}{1E293B}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{bordercolor}{HTML}{CBD5E1}
+\definecolor{success}{HTML}{15803D}
+\definecolor{warning}{HTML}{B45309}
+\definecolor{error}{HTML}{B91C1C}
+\definecolor{framecolor}{HTML}{334155}
+
+% ==========================================================
+% STYLES
+% ==========================================================
+
+\tikzset{
+    card/.style={
+        fill=surface,
+        draw=bordercolor,
+        line width=0.45pt,
+        rounded corners=8pt
+    },
+    heading/.style={
+        font=\bfseries\small,
+        text=foreground,
+        anchor=west,
+        inner sep=0pt
+    },
+    bodytext/.style={
+        font=\small,
+        text=foreground,
+        anchor=west,
+        inner sep=0pt
+    },
+    smalltext/.style={
+        font=\footnotesize,
+        text=muted,
+        anchor=west,
+        inner sep=0pt
+    },
+    tinytext/.style={
+        font=\scriptsize,
+        text=muted,
+        anchor=west,
+        inner sep=0pt
+    },
+    linktext/.style={
+        font=\footnotesize\bfseries,
+        text=primary,
+        anchor=east,
+        inner sep=0pt
+    },
+    icon/.style={
+        line width=0.85pt,
+        line cap=round,
+        line join=round
+    }
+}
+
+% ==========================================================
+% ICONS
+% ==========================================================
+
+% Truck
+\newcommand{\truckicon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw[rounded corners=0.6pt]
+            (-0.28,-0.18) rectangle (0.06,0.12);
+        \draw
+            (0.06,-0.10) --
+            (0.19,-0.10) --
+            (0.29,0.02) --
+            (0.29,0.12) --
+            (0.06,0.12);
+        \draw (-0.17,0.15) circle (0.065);
+        \draw (0.20,0.15) circle (0.065);
+    \end{scope}
+}
+
+% Bell
+\newcommand{\bellicon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw
+            (-0.21,0.12) --
+            (-0.14,0.04) --
+            (-0.14,-0.08)
+            .. controls (-0.14,-0.29)
+                and (0.14,-0.29) .. (0.14,-0.08)
+            -- (0.14,0.04)
+            -- (0.21,0.12)
+            -- cycle;
+        \draw
+            (-0.06,0.18)
+            .. controls (-0.03,0.26)
+                and (0.03,0.26) .. (0.06,0.18);
+    \end{scope}
+}
+
+% Package
+\newcommand{\packageicon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw
+            (0,-0.25) --
+            (0.24,-0.12) --
+            (0.24,0.13) --
+            (0,0.26) --
+            (-0.24,0.13) --
+            (-0.24,-0.12) --
+            cycle;
+
+        \draw
+            (-0.24,-0.12) --
+            (0,0.01) --
+            (0.24,-0.12);
+
+        \draw (0,0.01) -- (0,0.26);
+        \draw (-0.12,-0.185) -- (0.12,-0.055);
+    \end{scope}
+}
+
+% Home
+\newcommand{\homeicon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw
+            (-0.24,-0.02) --
+            (0,-0.25) --
+            (0.24,-0.02);
+
+        \draw
+            (-0.18,-0.07) --
+            (-0.18,0.22) --
+            (0.18,0.22) --
+            (0.18,-0.07);
+
+        \draw
+            (-0.065,0.22) --
+            (-0.065,0.05) --
+            (0.065,0.05) --
+            (0.065,0.22);
+    \end{scope}
+}
+
+% Account
+\newcommand{\usericon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw (0,-0.13) circle (0.105);
+
+        \draw
+            (-0.22,0.23)
+            .. controls (-0.22,-0.02)
+                and (0.22,-0.02) .. (0.22,0.23);
+    \end{scope}
+}
+
+% Pickup point
+\newcommand{\pickupicon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw (0,0) circle (0.15);
+        \fill[#3] (0,0) circle (0.055);
+    \end{scope}
+}
+
+% Location pin
+\newcommand{\pinicon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw
+            (0,0.23)
+            .. controls (-0.12,0.08)
+                and (-0.18,-0.02) .. (-0.18,-0.10)
+            arc[start angle=180,end angle=360,radius=0.18]
+            .. controls (0.18,0.02)
+                and (0.12,0.08) .. (0,0.23);
+
+        \draw (0,-0.10) circle (0.055);
+    \end{scope}
+}
+
+% Calendar
+\newcommand{\calendaricon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw[rounded corners=1pt]
+            (-0.19,-0.15) rectangle (0.19,0.19);
+        \draw (-0.19,-0.035) -- (0.19,-0.035);
+        \draw (-0.10,-0.22) -- (-0.10,-0.09);
+        \draw (0.10,-0.22) -- (0.10,-0.09);
+    \end{scope}
+}
+
+% Chevron
+\newcommand{\chevronicon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw
+            (-0.055,-0.10) --
+            (0.055,0) --
+            (-0.055,0.10);
+    \end{scope}
+}
+
+% Chevron Down
+\newcommand{\chevrondownicon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw
+            (-0.10,-0.055) --
+            (0,0.055) --
+            (0.10,-0.055);
+    \end{scope}
+}
+
+% ==========================================================
+% DOCUMENT
+% ==========================================================
+
+\begin{document}
+
+\begin{tikzpicture}[x=1cm,y=-1cm]
+
+% ==========================================================
+% 01 — SMARTPHONE FRAME
+% ==========================================================
+
+\filldraw[
+    fill=background,
+    draw=framecolor,
+    line width=1.5pt,
+    rounded corners=22pt
+]
+    (0,0) rectangle (8.4,16.8);
+
+\begin{scope}
+
+\clip[rounded corners=22pt]
+    (0.04,0.04) rectangle (8.36,16.76);
+
+% ==========================================================
+% 02 — STATUS BAR
+% ==========================================================
+
+\node[
+    font=\footnotesize\bfseries,
+    text=foreground,
+    anchor=west
+] at (0.55,0.45) {09:41};
+
+% Signal
+
+\foreach \i/\h in {
+    0/0.07,
+    1/0.11,
+    2/0.16,
+    3/0.21
+}{
+    \fill[foreground,rounded corners=0.3pt]
+        ({6.48+0.085*\i},{0.55-\h})
+        rectangle
+        ({6.535+0.085*\i},0.55);
+}
+
+% Wi-Fi
+
+\begin{scope}[shift={(7.05,0.50)}]
+    \draw[foreground,icon]
+        (-0.15,-0.10)
+        .. controls (-0.07,-0.20)
+            and (0.07,-0.20) .. (0.15,-0.10);
+
+    \draw[foreground,icon]
+        (-0.09,-0.045)
+        .. controls (-0.035,-0.11)
+            and (0.035,-0.11) .. (0.09,-0.045);
+
+    \fill[foreground] (0,0.025) circle (0.025);
+\end{scope}
+
+% Battery
+
+\draw[
+    foreground,
+    rounded corners=1pt,
+    line width=0.65pt
+]
+    (7.39,0.33) rectangle (7.84,0.55);
+
+\fill[foreground,rounded corners=0.5pt]
+    (7.43,0.37) rectangle (7.78,0.51);
+
+\fill[foreground]
+    (7.86,0.39) rectangle (7.91,0.49);
+
+% ==========================================================
+% 03 — APPLICATION HEADER
+% ==========================================================
+
+\truckicon{0.83}{1.25}{primary}
+
+\node[
+    anchor=west,
+    font=\Large\bfseries,
+    text=primary,
+    inner sep=0pt
+] at (1.28,1.25) {LogiFlow};
+
+\bellicon{7.55}{1.25}{primary}
+
+\draw[bordercolor,line width=0.45pt]
+    (0,1.85) -- (8.4,1.85);
+
+% ==========================================================
+% 04 — WELCOME SECTION
+% ==========================================================
+
+\node[
+    anchor=west,
+    font=\LARGE\bfseries,
+    text=foreground,
+    inner sep=0pt
+] at (0.50,2.38) {Hello, Mouad!};
+
+\node[smalltext] at (0.50,2.88)
+    {What would you like to send today?};
+
+% ==========================================================
+% 05 — NEW DELIVERY CARD
+% ==========================================================
+
+\fill[primary,rounded corners=10pt]
+    (0.50,3.35) rectangle (7.90,5.72);
+
+\node[
+    anchor=west,
+    font=\large\bfseries,
+    text=white,
+    inner sep=0pt
+] at (0.85,3.94) {New delivery};
+
+\node[
+    anchor=west,
+    font=\footnotesize,
+    text=primarycontainer,
+    inner sep=0pt
+] at (0.85,4.39)
+    {Schedule your package delivery.};
+
+% Package illustration
+
+\begin{scope}[shift={(7.05,4.06)},scale=1.55]
+    \packageicon{0}{0}{white}
+\end{scope}
+
+% Create delivery button
+
+\fill[white,rounded corners=6pt]
+    (0.85,4.79) rectangle (7.55,5.42);
+
+\node[
+    font=\small\bfseries,
+    text=primary
+] at (4.20,5.105) {+ \ Create delivery};
+
+% ==========================================================
+% 06 — ACTIVE DELIVERIES
+% ==========================================================
+
+\node[heading] at (0.50,6.18)
+    {Active deliveries};
+
+\node[linktext] at (7.90,6.18)
+    {View all};
+
+% ----------------------------------------------------------
+% ACTIVE DELIVERY — CARD 1
+% ----------------------------------------------------------
+
+\draw[card]
+    (0.50,6.55) rectangle (7.90,10.15);
+
+% Reference
+
+\node[heading] at (0.82,6.98)
+    {\#DLV-00125};
+
+% Status
+
+\node[
+    anchor=east,
+    font=\footnotesize\bfseries,
+    text=success,
+    inner sep=0pt
+] at (7.08,6.98) {In transit};
+
+% Expand / Collapse indicator
+
+\chevrondownicon{7.48}{6.98}{muted}
+
+% Pickup
+
+\pickupicon{0.98}{7.62}{primary}
+
+\node[bodytext] at (1.37,7.55)
+    {Rabat, Agdal};
+
+\node[smalltext] at (1.37,7.96)
+    {Today \(\cdot\) 10:00 \(\pm\) 15 min};
+
+% Connection between pickup and drop-off
+
+\draw[
+    muted,
+    densely dashed,
+    line width=0.55pt
+] (0.98,7.82) -- (0.98,8.39);
+
+% Drop-off
+
+\pinicon{0.98}{8.65}{primary}
+
+\node[bodytext] at (1.37,8.53)
+    {Sal\'e, Technopolis};
+
+\node[smalltext] at (1.37,8.94)
+    {Today \(\cdot\) 11:00 \(\pm\) 15 min};
+
+% Divider
+
+\draw[bordercolor,line width=0.4pt]
+    (0.82,9.24) -- (7.56,9.24);
+
+% View delivery button
+
+\fill[primarycontainer,rounded corners=5pt]
+    (0.82,9.44) rectangle (7.56,9.91);
+
+\node[
+    font=\footnotesize\bfseries,
+    text=primary
+] at (4.19,9.675) {View delivery};
+
+% ----------------------------------------------------------
+% ACTIVE DELIVERY — CARD 2
+% ----------------------------------------------------------
+
+\draw[card]
+    (0.50,10.42) rectangle (7.90,12.17);
+
+\node[heading] at (0.82,10.83)
+    {\#DLV-00126};
+
+\node[
+    anchor=east,
+    font=\footnotesize\bfseries,
+    text=warning,
+    inner sep=0pt
+] at (7.08,10.83) {Scheduled};
+
+\chevronicon{7.48}{10.83}{muted}
+
+\node[bodytext] at (0.82,11.29)
+    {Rabat \(\rightarrow\) Casablanca};
+
+\calendaricon{1.00}{11.76}{muted}
+
+\node[smalltext] at (1.34,11.76)
+    {Tomorrow \(\cdot\) 14:00 \(\pm\) 15 min};
+
+% ==========================================================
+% 07 — RECENT DELIVERIES
+% ==========================================================
+
+\node[heading] at (0.50,12.67)
+    {Recent deliveries};
+
+\node[linktext] at (7.90,12.67)
+    {View all};
+
+% Recent delivery card
+
+\draw[card]
+    (0.50,13.06) rectangle (7.90,14.39);
+
+\packageicon{1.04}{13.72}{muted}
+
+\node[heading] at (1.50,13.51)
+    {\#DLV-00120};
+
+\node[smalltext] at (1.50,13.94)
+    {12 Dec 2026};
+
+\node[
+    anchor=east,
+    font=\footnotesize\bfseries,
+    text=success,
+    inner sep=0pt
+] at (7.08,13.72) {Delivered};
+
+\chevronicon{7.48}{13.72}{muted}
+
+% ==========================================================
+% 08 — BOTTOM NAVIGATION BAR
+% ==========================================================
+
+\fill[surface]
+    (0,14.85) rectangle (8.4,16.8);
+
+\draw[bordercolor,line width=0.45pt]
+    (0,14.85) -- (8.4,14.85);
+
+% Home — Active destination
+
+\fill[primarycontainer,rounded corners=12pt]
+    (0.75,15.12) rectangle (2.05,15.86);
+
+\homeicon{1.40}{15.49}{primary}
+
+\node[
+    font=\footnotesize\bfseries,
+    text=primary
+] at (1.40,16.12) {Home};
+
+% Deliveries
+
+\packageicon{4.20}{15.49}{muted}
+
+\node[
+    font=\footnotesize,
+    text=muted
+] at (4.20,16.12) {Deliveries};
+
+% Account
+
+\usericon{7.00}{15.49}{muted}
+
+\node[
+    font=\footnotesize,
+    text=muted
+] at (7.00,16.12) {Account};
+
+% Smartphone home indicator
+
+\fill[foreground,rounded corners=2pt]
+    (3.05,16.51) rectangle (5.35,16.61);
+
+\end{scope}
+
+% ==========================================================
+% 09 — FIGURE TITLE
+% ==========================================================
+
+\node[
+    font=\small\bfseries,
+    text=foreground,
+    align=center
+] at (4.20,17.40)
+    {CLI-01 --- Client Home Interface};
+
+\end{tikzpicture}
+
+\end{document}
