@@ -1,0 +1,155 @@
+\documentclass[dvisvgm,tikz,border=10pt]{standalone}
+
+\input{../CLI02/common.tex}
+\input{review.tex}
+
+% ==========================================================
+% CLI-03 — DELIVERY CONFIRMATION DIALOG
+% ==========================================================
+
+\begin{document}
+
+\begin{tikzpicture}[x=1cm,y=-1cm]
+
+% ==========================================================
+% 01 — BACKGROUND INTERFACE
+% ==========================================================
+
+\LFReviewScreen
+
+% ==========================================================
+% 02 — MODAL OVERLAY
+% ==========================================================
+
+\begin{scope}
+
+\clip[rounded corners=22pt]
+    (0.04,0.04) rectangle (8.36,16.76);
+
+% Dark overlay
+
+\fill[
+    foreground,
+    opacity=0.40
+]
+    (0,0) rectangle (8.4,16.8);
+
+% ==========================================================
+% 03 — DIALOG CONTAINER
+% ==========================================================
+
+\filldraw[
+    fill=surface,
+    draw=bordercolor,
+    line width=0.45pt,
+    rounded corners=12pt
+]
+    (0.65,4.55) rectangle (7.75,12.25);
+
+% ==========================================================
+% 04 — SUCCESS ICON
+% ==========================================================
+
+\fill[successbg]
+    (4.20,5.55) circle (0.55);
+
+\draw[
+    success,
+    line width=1.8pt,
+    line cap=round,
+    line join=round
+]
+    (3.95,5.55) --
+    (4.13,5.73) --
+    (4.48,5.33);
+
+% ==========================================================
+% 05 — SUCCESS MESSAGE
+% ==========================================================
+
+\node[
+    font=\Large\bfseries,
+    text=foreground,
+    align=center
+] at (4.20,6.48)
+    {Delivery confirmed!};
+
+\node[
+    font=\small,
+    text=muted,
+    align=center,
+    text width=5.9cm,
+    inner sep=0pt
+] at (4.20,7.22)
+    {Your delivery request has been\\
+     successfully created.};
+
+% ==========================================================
+% 06 — DELIVERY REFERENCE
+% ==========================================================
+
+\filldraw[
+    fill=background,
+    draw=bordercolor,
+    rounded corners=6pt,
+    line width=0.45pt
+]
+    (1.10,7.95) rectangle (7.30,9.25);
+
+\node[
+    font=\footnotesize,
+    text=muted
+] at (4.20,8.30)
+    {Delivery reference};
+
+\node[
+    font=\Large\bfseries,
+    text=primary
+] at (4.20,8.80)
+    {\#DLV-00127};
+
+% ==========================================================
+% 07 — VIEW DELIVERY BUTTON
+% ==========================================================
+
+\fill[
+    primary,
+    rounded corners=6pt
+]
+    (1.10,9.65) rectangle (7.30,10.55);
+
+\node[
+    font=\small\bfseries,
+    text=white
+] at (4.20,10.10)
+    {View delivery};
+
+% ==========================================================
+% 08 — BACK TO HOME BUTTON
+% ==========================================================
+
+\draw[
+    fill=surface,
+    draw=primary,
+    rounded corners=6pt,
+    line width=0.65pt
+]
+    (1.10,10.80) rectangle (7.30,11.70);
+
+\node[
+    font=\small\bfseries,
+    text=primary
+] at (4.20,11.25)
+    {Back to home};
+
+\end{scope}
+
+% ==========================================================
+% 09 — FIGURE TITLE
+% ==========================================================
+
+\LFCaption{CLI-03 --- Delivery Confirmation Dialog}
+
+\end{tikzpicture}
+
+\end{document}

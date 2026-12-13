@@ -1,0 +1,337 @@
+% ==========================================================
+% CLI-03 — REVIEW & CONFIRMATION
+% Shared interface components
+% ==========================================================
+
+\definecolor{pricedivider}{HTML}{B4C9E3}
+
+% ==========================================================
+% STYLES
+% ==========================================================
+
+\tikzset{
+    reviewcard/.style={
+        fill=surface,
+        draw=bordercolor,
+        line width=0.45pt,
+        rounded corners=8pt
+    },
+    reviewtitle/.style={
+        font=\small\bfseries,
+        text=foreground,
+        anchor=west,
+        inner sep=0pt
+    },
+    reviewedit/.style={
+        font=\footnotesize\bfseries,
+        text=primary,
+        anchor=east,
+        inner sep=0pt
+    }
+}
+
+% ==========================================================
+% ADDITIONAL ICONS
+% ==========================================================
+
+% Pickup icon
+
+\newcommand{\LFPickupIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw (0,0) circle (0.15);
+        \fill[#3] (0,0) circle (0.055);
+    \end{scope}
+}
+
+% Chevron right
+
+\newcommand{\LFChevronRight}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw
+            (-0.055,-0.10) --
+            (0.055,0) --
+            (-0.055,0.10);
+    \end{scope}
+}
+
+% Package icon
+
+\newcommand{\LFPackageIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw
+            (0,-0.19) --
+            (0.18,-0.09) --
+            (0.18,0.10) --
+            (0,0.20) --
+            (-0.18,0.10) --
+            (-0.18,-0.09) -- cycle;
+
+        \draw
+            (-0.18,-0.09) --
+            (0,0.01) --
+            (0.18,-0.09);
+
+        \draw (0,0.01) -- (0,0.20);
+
+        \draw
+            (-0.09,-0.14) --
+            (0.09,-0.04);
+    \end{scope}
+}
+
+% Receipt icon
+
+\newcommand{\LFReceiptIcon}[3]{
+    \begin{scope}[shift={(#1,#2)},draw=#3,icon]
+        \draw
+            (-0.15,-0.20) --
+            (0.15,-0.20) --
+            (0.15,0.20) --
+            (0.05,0.14) --
+            (-0.05,0.20) --
+            (-0.15,0.14) -- cycle;
+
+        \draw (-0.08,-0.10) -- (0.08,-0.10);
+        \draw (-0.08,-0.01) -- (0.08,-0.01);
+        \draw (-0.08,0.08) -- (0.04,0.08);
+    \end{scope}
+}
+
+% ==========================================================
+% REVIEW CARD HEADER
+%
+% #1: vertical position
+% #2: section title
+% #3: section icon
+% #4: chevron icon
+% ==========================================================
+
+\newcommand{\LFReviewCardHeader}[4]{
+
+    #3{0.90}{#1}{primary}
+
+    \node[reviewtitle]
+        at (1.25,#1) {#2};
+
+    \node[reviewedit]
+        at (7.05,#1) {Edit};
+
+    #4{7.48}{#1}{muted}
+}
+
+% ==========================================================
+% COMPLETE REVIEW INTERFACE
+% ==========================================================
+
+\newcommand{\LFReviewScreen}{
+
+    % ------------------------------------------------------
+    % 01 — SMARTPHONE FRAME
+    % ------------------------------------------------------
+
+    \LFPhoneFrame
+
+    \begin{scope}
+
+    \clip[rounded corners=22pt]
+        (0.04,0.04) rectangle (8.36,16.76);
+
+    % ------------------------------------------------------
+    % 02 — HEADER AND PROGRESS INDICATOR
+    % ------------------------------------------------------
+
+    \LFHeader
+
+    % All three form steps are completed.
+
+    \LFStepper{4}
+
+    % ------------------------------------------------------
+    % 03 — SECTION TITLE
+    % ------------------------------------------------------
+
+    \node[heading]
+        at (0.50,3.70)
+        {Review \& confirmation};
+
+    \node[smalltext]
+        at (0.50,4.12)
+        {Review your delivery before confirming.};
+
+    % ======================================================
+    % 04 — PICKUP INFORMATION (EXPANDED)
+    % ======================================================
+
+    \draw[reviewcard]
+        (0.50,4.53) rectangle (7.90,8.55);
+
+    % Card header
+
+    \LFReviewCardHeader
+        {4.94}
+        {Pickup information}
+        {\LFPickupIcon}
+        {\LFChevronDown}
+
+    \draw[bordercolor,line width=0.4pt]
+        (0.82,5.29) -- (7.56,5.29);
+
+    % Pickup address
+
+    \node[reviewtitle]
+        at (0.82,5.64)
+        {Rabat, Agdal};
+
+    % Sender name
+
+    \node[bodytext]
+        at (0.82,6.04)
+        {Mouad Fekkak};
+
+    % Sender phone number
+
+    \node[smalltext]
+        at (0.82,6.40)
+        {+212 6 XX XX XX XX};
+
+    % Pickup date
+
+    \LFCalendarIcon{0.98}{6.86}{muted}
+
+    \node[bodytext]
+        at (1.34,6.86)
+        {15 Dec 2026};
+
+    % Pickup time
+
+    \LFClockIcon{0.98}{7.30}{muted}
+
+    \node[bodytext]
+        at (1.34,7.30)
+        {10:00 \(\pm\) 15 min};
+
+    % Availability window
+
+    \node[smalltext]
+        at (1.34,7.70)
+        {Availability: 09:45 -- 10:15};
+
+    % Additional instructions
+
+    \node[smalltext]
+        at (0.82,8.15)
+        {Instructions: None};
+
+    % ======================================================
+    % 05 — DROP-OFF INFORMATION (COLLAPSED)
+    % ======================================================
+
+    \draw[reviewcard]
+        (0.50,8.80) rectangle (7.90,10.37);
+
+    % Card header
+
+    \LFReviewCardHeader
+        {9.18}
+        {Drop-off information}
+        {\LFPinIcon}
+        {\LFChevronRight}
+
+    % Destination address
+
+    \node[bodytext]
+        at (0.82,9.65)
+        {Sal\'e, Technopolis};
+
+    % Destination availability
+
+    \node[smalltext]
+        at (0.82,10.03)
+        {15 Dec 2026 \(\cdot\) 14:00 \(\pm\) 15 min};
+
+    % ======================================================
+    % 06 — PACKAGE INFORMATION (COLLAPSED)
+    % ======================================================
+
+    \draw[reviewcard]
+        (0.50,10.62) rectangle (7.90,12.19);
+
+    % Card header
+
+    \LFReviewCardHeader
+        {11.00}
+        {Package information}
+        {\LFPackageIcon}
+        {\LFChevronRight}
+
+    % Category and weight
+
+    \node[bodytext]
+        at (0.82,11.47)
+        {Electronics \(\cdot\) 2.5 kg};
+
+    % Dimensions and fragility
+
+    \node[smalltext]
+        at (0.82,11.85)
+        {40 \(\times\) 30 \(\times\) 10 cm
+        \(\cdot\) Fragile};
+
+    % ======================================================
+    % 07 — DELIVERY PRICE
+    % ======================================================
+
+    \fill[primarycontainer,rounded corners=8pt]
+        (0.50,12.44) rectangle (7.90,14.43);
+
+    % Price section title
+
+    \LFReceiptIcon{0.98}{12.86}{primary}
+
+    \node[
+        font=\small\bfseries,
+        text=primary,
+        anchor=west,
+        inner sep=0pt
+    ] at (1.34,12.86)
+        {Delivery price};
+
+    % Divider
+
+    \draw[pricedivider,line width=0.45pt]
+        (0.82,13.17) -- (7.56,13.17);
+
+    % Total label
+
+    \node[
+        font=\small\bfseries,
+        text=primary,
+        anchor=west,
+        inner sep=0pt
+    ] at (0.82,13.63)
+        {Total};
+
+    % Calculated price
+
+    \node[
+        font=\LARGE\bfseries,
+        text=primary,
+        anchor=east,
+        inner sep=0pt
+    ] at (7.56,13.63)
+        {65.00 MAD};
+
+    % Price description
+
+    \node[smalltext]
+        at (0.82,14.12)
+        {Based on your delivery information.};
+
+    % ======================================================
+    % 08 — FOOTER BUTTONS
+    % ======================================================
+
+    \LFFooter{3}{Confirm delivery}
+
+    \end{scope}
+}
