@@ -1,0 +1,53 @@
+% LogiFlow — ADM01 | Shared components
+\input{../common.tex}
+
+% Creation cohort: 100 deliveries, 88 completed attempts
+\newcommand{\LFOverview}{
+ \LFShell{1}{Dashboard}
+ \LFHeading{Dashboard}{Deliveries created in the selected period}
+ \LFSelect{1148}{130}{260}{07 Dec -- 13 Dec 2026}
+ \foreach \xx/\labeltext/\val/\detail in {
+ 254/Total deliveries/100/7 days,547/Delivered/84/Of 100 created,
+ 840/Success rate/95.5\%/84 of 88 attempts,1133/Cancelled/4/By clients}{
+  \LFCard{\xx}{186}{\xx+275}{290}
+  \LFNote{\xx+20}{212}{\labeltext}\LFStrong{\xx+20}{254}{31}{primary}{\val}
+  \LFNote{\xx+119}{258}{\detail}}
+}
+\newcommand{\LFVolume}{
+ \LFCard{254}{310}{904}{604}\LFTitle{276}{341}{Delivery volume}
+ \LFDot{711}{341}{primary}\LFNote{725}{341}{Created per day}
+ \foreach \v in {0,5,10,15,20}{
+  \LFLine{315}{880}{557-8*\v}\LFNote{278}{557-8*\v}{\v}}
+ \foreach \v/\day [count=\i] in {14/07,16/08,13/09,19/10,17/11,20/12,1/13}{
+  \pgfmathtruncatemacro{\xx}{273+81*\i}
+  \fill[primary,rounded corners=3pt] (\xx-19,557) rectangle (\xx+19,557-8*\v);
+  \LFColumn{\xx-7}{543-8*\v}{\v}\LFNote{\xx-18}{580}{\day\ Dec}}
+}
+\newcommand{\LFDistribution}{
+ \LFCard{924}{310}{1408}{604}\LFTitle{946}{341}{Delivery status}
+ \LFLink{1290}{341}{View all}
+ \foreach \start/\qty/\col/\labeltext [count=\i] in {
+ 0/84/success/Delivered,84/3/primary/In transit,87/2/accent/Picking up,
+ 89/2/teal/Scheduled,91/1/warning/Pending,92/4/muted/Cancelled,96/4/error/Failed}{
+  \draw[\col,line width=22pt,line cap=butt] (1054,476) ++({90-3.6*\start}:85pt)
+    arc[start angle={90-3.6*\start},delta angle={-3.6*\qty},radius=85pt];
+  \LFDot{1193}{352+31*\i}{\col}\LFBody{1208}{352+31*\i}{\labeltext}
+  \LFColumn{1358}{352+31*\i}{\qty}}
+ \LFStrong{1029}{468}{30}{primary}{100}\LFNote{1020}{496}{Deliveries}
+}
+\newcommand{\LFLiveSummary}{
+ \LFCard{254}{624}{752}{868}\LFTitle{276}{656}{Right now}
+ \LFBadge{620}{656}{success}{successbg}{Live  10:12}
+ \foreach \yy/\labeltext/\val in {706/Deliveries in progress/5,747/Available drivers/2,788/Predicted delays/1}{
+  \LFBody{276}{\yy}{\labeltext}\LFTitle{701}{\yy}{\val}\LFLine{276}{729}{\yy+20}}
+ \LFLink{276}{839}{Open Live Operations}
+ \LFCard{772}{624}{1408}{868}\LFTitle{794}{656}{Alerts and recent incidents}
+ \LFBadge{794}{710}{warning}{warningbg}{Delay}
+ \LFBody{907}{701}{\#DLV-00123 \quad ETA 10:38, 8 min late}
+ \LFNote{907}{726}{10:11 \quad Client notified of the new ETA}
+ \LFLine{794}{1386}{752}
+ \LFBadge{794}{788}{error}{errorbg}{Breakdown}
+ \LFBody{907}{780}{Hay Riad \quad Vehicle stopped at 09:56}
+ \LFNote{907}{805}{10:10 \quad Handoff confirmed, route updated}
+ \LFLink{907}{838}{View incident on map}
+}
