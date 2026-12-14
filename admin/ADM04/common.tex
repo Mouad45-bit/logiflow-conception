@@ -1,0 +1,149 @@
+% LogiFlow — ADM04 | Shared components
+\input{../../common.tex}
+
+% Tabs and directory controls
+\newcommand{\LFUsers}[1]{
+ \LFShell{4}{Users}
+ \LFHeading{Users}{Manage client and driver accounts}
+ \LFLine{254}{1408}{240}
+ \ifnum#1=0
+  \def\activeX{254}\def\clientColor{primary}\def\driverColor{muted}
+  \LFSearch{254}{294}{594}{Search clients by name, email or phone}
+  \LFSelect{864}{294}{260}{All account statuses}
+  \LFSelect{1140}{294}{268}{Any registration date}
+ \else
+  \def\activeX{403}\def\clientColor{muted}\def\driverColor{primary}
+  \LFButton{1208}{132}{200}{primary}{+ Add driver}
+  \LFSearch{254}{294}{416}{Search by name, email, phone or plate}
+  \LFSelect{686}{294}{220}{All account statuses}
+  \LFSelect{922}{294}{240}{All availability}
+  \LFSelect{1178}{294}{230}{All vehicles}
+ \fi
+ \LFStrong{272}{211}{17}{\clientColor}{Clients (46)}
+ \LFStrong{421}{211}{17}{\driverColor}{Drivers (12)}
+ \draw[primary,line width=3pt] (\activeX,240)--++(129,0);
+ \LFGrid{351}}
+\newcommand{\LFAccount}[3]{\ifnum#3=1
+ \LFBadge{#1}{#2}{success}{successbg}{Active}
+ \else\LFBadge{#1}{#2}{error}{errorbg}{Suspended}\fi}
+\newcommand{\LFUserActions}[2]{
+ \LFColumn{1184}{#1}{View}
+ \ifnum#2=1 \LFStrong{1285}{#1}{14}{error}{Suspend}
+ \else \LFColumn{1285}{#1}{Reactivate}\fi}
+\newcommand{\LFClients}{
+ \LFUsers{0}
+ \foreach \xx/\labeltext in {273/Client,455/Email,685/Phone,856/Deliveries,968/Joined \(\downarrow\),1068/Account,1184/Actions}{
+  \LFColumn{\xx}{376}{\labeltext}}
+ \foreach \person/\mail/\phone/\qty/\joined/\state [count=\i] in {
+ Nada Alami/n.alami/65 12 43 87/1/10 Dec 26/1,
+ Adam Saidi/a.saidi/27 22 61 30/2/06 Dec 26/1,
+ Lina Zahra/l.zahra/41 20 10 23/4/21 Nov 26/1,
+ Amal Tahiri/a.tahiri/22 53 19 04/3/03 Nov 26/1,
+ Mehdi Hilal/m.hilal/56 14 78 02/0/29 Oct 26/0,
+ Mouad Fekkak/m.fekkak/11 23 40 54/6/14 Oct 26/1,
+ Salma El Fassi/s.fassi/10 55 20 83/2/09 Oct 26/1,
+ Nabil Azizi/n.azizi/35 67 21 98/5/01 Oct 26/1}{
+  \pgfmathtruncatemacro{\cy}{375+50*\i}
+  \LFColumn{273}{\cy}{\person}\LFBody{455}{\cy}{\mail@example.ma}
+  \LFBody{685}{\cy}{+212 6 \phone}\LFBody{884}{\cy}{\qty}
+  \LFBody{968}{\cy}{\joined}\LFAccount{1068}{\cy}{\state}
+  \LFUserActions{\cy}{\state}}
+ \LFPages{46}{6}}
+\newcommand{\LFDrivers}{
+ \LFUsers{1}
+ \foreach \xx/\labeltext in {273/Driver,435/Contact,638/Vehicle,805/Availability,920/Activity,1010/Load,1068/Account,1184/Actions}{
+  \LFColumn{\xx}{376}{\labeltext}}
+ \foreach \person/\mail/\phone/\car/\avail/\activity/\qty/\state [count=\i] in {
+ Youssef Alaoui/y.alaoui/21 34 56 78/Renault Kangoo/Busy/RT-038/2/1,
+ Sara Amrani/s.amrani/11 45 21 72/Peugeot Partner/Busy/RT-041/1/1,
+ Omar Idrissi/o.idrissi/65 34 12 30/Fiat Doblo/Offline/Incident/0/1,
+ Anas Berrada/a.berrada/67 22 13 54/Honda PCX/Busy/RT-042/1/1,
+ Hiba Karim/h.karim/35 26 24 91/Citroën Berlingo/Busy/RT-043/1/1,
+ Imane Bennis/i.bennis/24 35 57 68/Renault Express/Available/Idle/0/1,
+ Reda Hakim/r.hakim/25 32 19 07/Yamaha NMAX/Available/Idle/0/1,
+ Ali Naji/a.naji/41 53 78 99/Ford Transit/Offline/None/0/0}{
+  \pgfmathtruncatemacro{\cy}{375+50*\i}
+  \LFColumn{273}{\cy}{\person}\LFNote{435}{\cy-10}{\mail@example.ma}
+  \LFNote{435}{\cy+10}{+212 6 \phone}\LFBody{638}{\cy}{\car}
+  \LFBody{805}{\cy}{\avail}\LFBody{920}{\cy}{\activity}
+  \LFBody{1022}{\cy}{\qty}\LFAccount{1068}{\cy}{\state}
+  \LFUserActions{\cy}{\state}\LFColumn{1235}{\cy}{Edit}}
+ \LFPages{12}{2}}
+% Individual records
+\newcommand{\LFIdentity}[5]{
+ \LFAvatar{862}{124}{#1}\LFTitle{898}{124}{#2}\LFAccount{1298}{124}{1}
+ \LFPair{842}{176}{Email}{#3@example.ma}\LFPair{1150}{176}{Phone}{+212 6 #4}
+ \LFNote{842}{238}{#5}\LFLine{842}{1408}{269}}
+\newcommand{\LFHistoryRow}[5]{
+ \LFColumn{842}{#1}{\#DLV-00#2}\LFNote{963}{#1}{#3 Dec}
+ \LFBody{1040}{#1}{#4}\LFBadge{1292}{#1}#5
+ \LFLine{842}{1408}{#1+21}}
+\newcommand{\LFClientDetails}{
+ \LFDrawer{Client details}
+ \LFIdentity{MF}{Mouad Fekkak}{m.fekkak}{11 23 40 54}{Client CL-008 \quad / \quad Joined 14 Oct 2026 via mobile}
+ \LFPair{842}{302}{Total deliveries}{6}
+ \LFPair{986}{302}{Delivered}{3}\LFPair{1128}{302}{Open}{2}\LFPair{1270}{302}{Cancelled}{1}
+ \LFTitle{842}{383}{Delivery history}\LFLink{1300}{383}{View all 6}
+ \LFHistoryRow{431}{127}{13}{Agdal to Technopolis}{{muted}{inactive}{Cancelled}}
+ \LFHistoryRow{477}{126}{12}{Rabat to Casablanca}{{primary}{primarycontainer}{Scheduled}}
+ \LFHistoryRow{523}{125}{12}{Agdal to Technopolis}{{primary}{primarycontainer}{In transit}}
+ \LFHistoryRow{569}{120}{12}{Agdal to Hassan}{{success}{successbg}{Delivered}}
+ \LFTitle{842}{643}{Cancellation history}
+ \LFCard{842}{678}{1408}{777}
+ \LFColumn{862}{706}{\#DLV-00127 \quad / \quad 13 Dec 2026, 08:21}
+ \LFBody{862}{746}{Cancelled by client while Pending \quad / \quad Change of plans}
+ \LFButton{1200}{842}{208}{error}{Suspend account}}
+\newcommand{\LFDriverDetails}{
+ \LFDrawer{Driver details}
+ \LFIdentity{YA}{Youssef Alaoui}{y.alaoui}{21 34 56 78}{Driver DR-003 \quad / \quad Rabat depot \quad / \quad Joined 12 Sep 2026}
+ \LFPair{842}{303}{Vehicle}{Renault Kangoo \quad 41235-A-1}
+ \LFPair{1150}{303}{Transport capacity}{500 kg \quad / \quad 3.0 m\(^3\)}
+ \LFPair{842}{375}{Availability}{Busy \quad / \quad RT-038}
+ \LFPair{1150}{375}{Current load}{2 parcels \quad / \quad 6.5 kg}
+ \LFCard{842}{433}{1408}{501}
+ \LFBody{860}{467}{2 of 4 stops \quad / \quad Next ETA 10:58}
+ \LFLink{1238}{467}{Live Operations}
+ \LFTitle{842}{544}{Performance}
+ \LFBody{842}{582}{18 delivered \quad / \quad 17 on time (94.4\%) \quad / \quad 1 failed}
+ \LFTitle{842}{632}{Recent deliveries}\LFLink{1302}{632}{View all}
+ \LFHistoryRow{672}{125}{12}{Agdal to Technopolis}{{primary}{primarycontainer}{In transit}}
+ \LFHistoryRow{715}{124}{12}{Hay Riad to Salé}{{primary}{primarycontainer}{In transit}}
+ \LFHistoryRow{758}{120}{12}{Agdal to Hassan}{{success}{successbg}{Delivered}}
+ \LFNote{842}{805}{Incidents \quad / \quad 03 Nov 2026 \quad Flat tire resolved}
+ \LFBox{1030}{857}{138}{Edit driver}\LFButton{1184}{857}{224}{error}{Suspend account}}
+
+% Same fields in create (0) and edit (1) mode
+\newcommand{\LFDriverForm}[1]{
+ \LFShade\LFCard{360}{62}{1080}{838}
+ \ifnum#1=0
+  \def\actionText{Create driver}
+  \def\fieldvalue##1##2{\textcolor{muted}{##1}}
+ \else
+  \def\actionText{Save changes}
+  \def\fieldvalue##1##2{##2}
+ \fi
+ \LFTitle{396}{105}{\ifnum#1=0 Add driver\else Edit driver\fi}
+ \LFClose{1036}{105}\LFLine{360}{1080}{148}
+ \LFColumn{396}{186}{Personal information}
+ \foreach \xx/\yy/\labeltext/\hint/\existing in {
+ 396/254/First name/Enter first name/Youssef,732/254/Last name/Enter last name/Alaoui,
+ 396/350/Email/name@example.ma/y.alaoui@example.ma,732/350/Phone/+212 6 XX XX XX XX/+212 6 21 34 56 78,
+ 396/566/Make and model/Vehicle model/Renault Kangoo,732/566/License plate/Registration number/41235-A-1,
+ 396/662/Weight capacity (kg)/Maximum weight/500,732/662/Volume capacity (m\(^3\))/Maximum volume/3.0}{
+  \LFNote{\xx}{\yy-36}{\labeltext}\LFBox{\xx}{\yy}{312}{\fieldvalue{\hint}{\existing}}}
+ \LFColumn{396}{408}{Work assignment and vehicle}
+ \LFNote{396}{444}{Depot}\LFNote{732}{444}{Vehicle type}
+ \LFSelect{396}{480}{312}{\fieldvalue{Select depot}{Rabat}}
+ \LFSelect{732}{480}{312}{\fieldvalue{Select vehicle type}{Van}}
+ \LFNote{396}{719}{\ifnum#1=0 The driver will receive an email invitation to set up access.\else Changes apply to this driver's profile. The current route stays visible.\fi}
+ \LFLine{360}{1080}{750}\LFBox{744}{793}{106}{Cancel}
+ \LFButton{864}{793}{180}{primary}{\actionText}}
+% Shared confirmation for account access changes
+\newcommand{\LFAccess}[4]{
+ \LFShade\LFCard{435}{270}{1005}{630}
+ \LFTitle{469}{315}{#1 account?}\LFClose{965}{315}\LFLine{435}{1005}{354}
+ \LFStrong{469}{399}{17}{primary}{#2}
+ \LFBody{469}{446}{#3}
+ \LFNote{469}{483}{Delivery history and account records will be retained.}
+ \LFLine{435}{1005}{539}
+ \LFBox{655}{585}{105}{Cancel}\LFButton{776}{585}{195}{#4}{#1 account}}
