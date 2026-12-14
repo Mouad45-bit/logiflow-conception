@@ -1,0 +1,210 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=18mm,top=21mm,bottom=21mm,headheight=15pt]{geometry}
+\usepackage{svg,tabularx,array,fancyhdr}
+\IfFileExists{french.ldf}{\usepackage[french]{babel}}{}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{navy}{HTML}{173B67}
+\definecolor{blue}{HTML}{33668D}
+\definecolor{ink}{HTML}{233647}
+\definecolor{rulegray}{HTML}{CEDBE6}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.22}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{navy}\textbf{LogiFlow}\quad Administration web}
+\fancyhead[R]{\small\color{blue}Spécifications fonctionnelles détaillées}
+\fancyfoot[L]{\small\color{blue}Interfaces administrateur\quad / \quad Version 1.0}
+\fancyfoot[R]{\small\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\newcommand{\action}[1]{\textit{#1}}
+\newcommand{\titre}[2]{%
+  \par\noindent{\small\bfseries\color{blue}ADM-#1}\quad
+  {\LARGE\bfseries\color{navy}#2}\par
+  {\color{navy}\hrule height 1pt}\vspace{2mm}}
+\newcommand{\bloc}[1]{\par\addvspace{3mm}{\large\bfseries\color{navy}#1}\par\nobreak}
+\newcommand{\regle}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{.23\linewidth}\raggedright\bfseries\color{navy}#1\end{minipage}%
+  \hfill\begin{minipage}[t]{.745\linewidth}\raggedright #2\end{minipage}\par}
+% Une vue pleine largeur par page pour conserver la lisibilité des écrans web.
+\svgsetup{inkscapelatex=false,inkscapearea=drawing}
+\newcommand{\vue}[2]{%
+  \par\medskip\noindent\includesvg[width=\linewidth]{admin/#1}\par
+  {\centering\small\bfseries\color{navy}#2\par}\medskip}
+\newcommand{\ecran}[5]{%
+  \newpage\titre{#1-#2}{#3}
+  #4\par
+  \vue{ADM#1/ADM#1-#2/ADM#1-#2}{#5}}
+\newcommand{\liv}[1]{\mbox{\#DLV-00#1}}
+\begin{document}
+\color{ink}
+\thispagestyle{plain}
+{\color{navy}\hrule height 1.2pt}
+\vspace{4mm}
+{\LARGE\bfseries\color{navy}Spécifications fonctionnelles détaillées\par}
+{\large\color{blue}LogiFlow --- Interfaces administrateur de l'application web\par}
+\vspace{2mm}
+{\color{navy}\hrule height .7pt}
+\smallskip
+{\small FEKKAK Mouad et DRISSI Marwane \hfill Version 1.0 --- En attente de validation\par}
+\bloc{Périmètre}
+L'administrateur authentifié supervise les opérations et gère les comptes.
+Le système assure l'affectation des livraisons et l'optimisation des tournées.
+Le profil, les préférences, les notifications et l'authentification sont traités séparément.
+
+\vspace{3mm}
+\titre{01}{Tableau de bord}
+\vue{ADM01/ADM01}{Dashboard --- Activité du 7 au 13 décembre 2026 et situation à 10\,h\,12}
+\regle{Période}{Les cartes et les graphiques portent sur les livraisons créées pendant la période choisie. Chaque livraison compte une fois, sous son dernier statut connu. \action{View all} ouvre ADM-03 avec les mêmes dates.}
+\regle{Taux de réussite}{Sur 100 livraisons, 84 ont abouti et 4 ont échoué. Le taux vaut donc $84/88$, soit 95,5\,\%. Les 4 annulations et les 8 livraisons encore ouvertes sont exclues. Sans tentative terminée, le taux est indisponible.}
+\regle{Temps réel}{La période ne filtre ni les alertes ni \action{Right now}. Cinq livraisons sont en cours, deux livreurs sont disponibles et un retard est prévu. \action{Open Live Operations} ouvre la carte et \action{View incident on map} cible la panne dans ADM-02-C.}
+
+\ecran{02}{A}{Supervision en temps réel}
+  {Depuis la barre latérale ou le tableau de bord, l'administrateur ouvre \action{Live Operations}. À 10\,h\,12, quatre livreurs assurent cinq livraisons dans la région de Rabat.}
+  {Vue d'ensemble des tournées et des alertes}
+\bloc{Lire et filtrer la carte}
+\regle{Recherche}{La recherche accepte un nom de livreur ou une référence de livraison. Les filtres de véhicule, d'activité et d'alerte permettent de limiter les éléments visibles.}
+\regle{Tournées}{La flèche situe le livreur. Sa couleur relie ses opérations sur la carte. Le carré P indique un enlèvement, le cercle D une remise. Le numéro donne le rang dans la tournée. Un fond gris indique une étape terminée.}
+\regle{Alertes}{Le point d'exclamation rouge ouvre l'incident (ADM-02-C). Le badge orange indique le retard prévu en minutes et ouvre son détail (ADM-02-E).}
+\regle{Actualisation}{Le zoom et le recentrage facilitent la lecture. L'heure de la dernière actualisation GPS reste visible. En cas de perte du signal, le système identifie la dernière position connue et cesse de présenter une estimation périmée comme actuelle.}
+
+\ecran{02}{B}{Suivi d'une tournée}
+  {La sélection d'un livreur ouvre sa fiche à droite de la carte. L'itinéraire sélectionné ressort tandis que les autres livreurs et leurs étapes restent visibles en arrière-plan.}
+  {Youssef Alaoui --- Tournée RT-038, deux étapes sur quatre effectuées}
+\bloc{Suivre plusieurs colis dans un même véhicule}
+\regle{Livreur}{Le panneau indique le véhicule, la disponibilité, la référence de tournée, la progression et la distance restante. Youssef est occupé et doit encore parcourir 21 km.}
+\regle{Trajet parcouru}{Les tirets relient les étapes terminées. Youssef a récupéré le colis \liv{124} à Hay Riad à 09\,h\,50, puis le colis \liv{125} à Agdal à 10\,h\,08.}
+\regle{Prochains arrêts}{Le trait continu mène à Technopolis pour la remise de \liv{125} à 10\,h\,58. Le tracé en pointillés indique la suite du trajet vers Salé pour la remise de \liv{124} à 11\,h\,14.}
+\regle{Ordre des étapes}{Le système peut intercaler les opérations de plusieurs livraisons. Pour chaque colis, l'enlèvement précède toujours la remise. \action{View delivery} ouvre la fiche de la livraison indiquée dans ADM-03-C.}
+
+\ecran{02}{C}{Traitement d'un incident}
+  {L'administrateur sélectionne le marqueur de panne à Hay Riad ou suit le lien du tableau de bord. Le panneau identifie le livreur ayant signalé la panne et la livraison concernée.}
+  {Incident INC-014 --- Transfert d'un colis déjà récupéré}
+\bloc{Distinguer la réaffectation du transfert physique}
+\regle{09\,h\,56}{Omar Idrissi signale une panne sur la tournée RT-032. Il détient le colis \liv{123} depuis 09\,h\,32. La progression de la livraison est interrompue.}
+\regle{09\,h\,57 à 09\,h\,58}{Le système réaffecte la livraison à Sara Amrani, puis recalcule les itinéraires des tournées RT-032 et RT-041. Aucune validation administrative n'est requise.}
+\regle{10\,h\,10}{Sara confirme qu'elle a reçu le colis à Hay Riad. La réaffectation seule ne suffit pas à autoriser la reprise lorsqu'un colis a déjà été récupéré.}
+\regle{10\,h\,11}{La livraison reprend avec Sara. Le système recalcule l'heure d'arrivée estimée (ETA) et prévient le client du retard. \action{View delivery} permet de consulter l'historique complet dans ADM-03-C.}
+
+\ecran{02}{D}{Détail d'une étape}
+  {L'administrateur sélectionne un carré \action{Pickup} ou un cercle \action{Drop-off}. La carte met en évidence le point choisi et le panneau présente l'opération correspondante.}
+  {Enlèvement de \liv{122} à Rabat --- Première étape de la tournée RT-042}
+\bloc{Identifier le lieu, le contact et l'heure prévue}
+\regle{Enlèvement}{Le panneau présente l'expéditeur et l'adresse de collecte. Anas Berrada se dirige vers Adam Saidi, au 12 avenue Mohammed V à Rabat. La livraison est au statut \action{Picking up}.}
+\regle{Remise}{Pour un \action{Drop-off}, le panneau présente le destinataire, l'adresse de remise et le créneau convenu avec lui. Le rang de l'étape reste celui de la tournée complète.}
+\regle{Créneau}{Chaque disponibilité dure 30 minutes. Ici, l'arrivée prévue à 10\,h\,22 se situe dans le créneau de 10\,h\,15 à 10\,h\,45. Le système actualise l'estimation au fil du trajet sans déplacer les bornes convenues.}
+\regle{Navigation}{La référence, le livreur et la tournée permettent de vérifier le contexte. \action{View delivery} ouvre la livraison concernée. La croix ferme le panneau et permet de poursuivre la consultation de la carte.}
+
+\ecran{02}{E}{Analyse d'un retard prévu}
+  {Le badge orange signale une arrivée prévue après la fin du créneau. Sa sélection affiche le trajet vers le point concerné et les éléments qui expliquent le retard.}
+  {Livraison \liv{123} --- Remise prévue à 10\,h\,38 à Hassan, Rabat}
+\bloc{Interpréter l'écart annoncé}
+\regle{Calcul}{La remise est prévue entre 10\,h\,00 et 10\,h\,30. L'estimation de 10\,h\,38 dépasse la borne de fin de huit minutes. Le badge affiche donc \action{+8 min}.}
+\regle{Statut}{Le retard est une prévision. La livraison reste \action{In transit} et le créneau initial reste visible. L'heure de remise effective ne sera connue qu'après la remise du colis.}
+\regle{Notification}{Le panneau rappelle la confirmation du transfert à 10\,h\,10 et la notification envoyée au client à 10\,h\,11. Le livreur actuellement chargé de la remise est Sara Amrani.}
+\regle{Consultation}{\action{View incident INC-014} rouvre les étapes du traitement de la panne. \action{View delivery} ouvre la fiche de \liv{123}. Ces accès ne déclenchent ni réaffectation ni nouvelle optimisation.}
+
+\ecran{03}{A}{Consultation des livraisons}
+  {La rubrique \action{Deliveries} regroupe les livraisons de tous les clients, y compris celles qui ont été livrées, annulées ou déclarées en échec.}
+  {Liste des livraisons --- Première page sur seize, toutes dates confondues}
+\bloc{Retrouver une livraison}
+\regle{Recherche}{L'administrateur saisit une référence, un nom de client ou de livreur, ou une adresse. Les filtres rapides portent sur le statut et la date de création. Depuis ADM-01, la liste reprend la période choisie.}
+\regle{Résultats}{La première page affiche 8 lignes sur 127. Le sélecteur règle le nombre de lignes par page. La colonne \action{Created} classe les livraisons de la plus récente à la plus ancienne. Un clic inverse le tri.}
+\regle{Lecture}{Chaque ligne associe la référence au client, aux lieux d'enlèvement et de remise, au prix en MAD et au statut. Le livreur apparaît après affectation. Le retard éventuel figure sous le statut.}
+\regle{Détail}{\action{View} ouvre la fiche de la ligne sélectionnée. L'administrateur peut consulter une livraison à tout stade sans pouvoir l'annuler, l'affecter ou changer son statut.}
+
+\ecran{03}{B}{Filtres avancés}
+  {\action{Advanced filters} ouvre une fenêtre au-dessus de la liste. L'administrateur peut notamment isoler les livraisons en transit qui font l'objet d'une alerte.}
+  {Combinaison des critères de recherche}
+\bloc{Déterminer les livraisons à afficher}
+\regle{Statuts}{Les choix possibles sont \action{Pending}, \action{Scheduled}, \action{Picking up}, \action{In transit}, \action{Delivered}, \action{Cancelled} et \action{Failed}. Une livraison doit avoir l'un des statuts cochés. Une sélection vide accepte tous les statuts.}
+\regle{Dates}{\action{Created from} et \action{Through} délimitent la période de création. La date de début ne peut pas être postérieure à la date de fin.}
+\regle{Autres critères}{Les villes d'enlèvement et de remise sont indépendantes. Le livreur et le type d'alerte peuvent aussi être précisés. Chaque résultat doit satisfaire tous les critères renseignés.}
+\regle{Application}{\action{Apply filters} actualise le tableau et le nombre de résultats. \action{Reset all} efface la sélection dans la fenêtre. \action{Cancel} ou la croix ferme la fenêtre sans appliquer les changements.}
+
+\ecran{03}{C}{Fiche d'une livraison}
+  {Le panneau s'ouvre depuis \action{View} dans la liste ou \action{View delivery} sur la carte. Sa fermeture conserve la recherche, le tri, les filtres et la page consultée.}
+  {Livraison \liv{123} --- Historique déplié après la panne INC-014}
+\bloc{Reconstituer le déroulement de la livraison}
+\regle{Parties et colis}{La fiche distingue le client, l'expéditeur et le destinataire. Elle réunit les coordonnées, les adresses et les créneaux. Ici, Lina Zahra expédie à Rami Tazi un colis de livres de 3 kg facturé 60 MAD.}
+\regle{Progression}{L'enlèvement à Témara est confirmé à 09\,h\,32. La remise à Rabat reste à effectuer. La fiche indique le livreur actuel, sa tournée et la nouvelle estimation d'arrivée.}
+\regle{Historique}{Le dernier état connu découle des événements métier enregistrés (Event Sourcing). La chronologie conserve l'affectation initiale à Omar, la panne, la réaffectation à Sara et le transfert physique. Les événements les plus récents apparaissent en premier. \action{Hide} réduit la liste.}
+\regle{Suivi GPS}{\action{View live GPS} ouvre ADM-02 sur le livreur affecté lorsque sa position est disponible et que le statut est \action{Picking up} ou \action{In transit}. Le suivi prend fin à la clôture de la livraison.}
+
+\ecran{04}{A}{Comptes clients}
+  {La rubrique \action{Users} réunit les onglets \action{Clients} et \action{Drivers}. L'administrateur consulte les inscriptions des clients effectuées depuis l'application mobile.}
+  {Clients --- Huit comptes affichés sur quarante-six}
+\bloc{Rechercher un client et vérifier son accès}
+\regle{Recherche}{Le nom, l'adresse e-mail ou le téléphone permettent de retrouver un client. Les filtres portent sur le statut du compte et la date d'inscription.}
+\regle{Tableau}{Chaque ligne présente l'identité, les coordonnées, le nombre de livraisons, la date d'inscription et le statut administratif. La pagination indique la plage affichée et le nombre total de résultats.}
+\regle{Consultation}{\action{View} ouvre la fiche du client (ADM-04-C). Le nombre de livraisons sert de point de départ pour examiner son activité et ses annulations.}
+\regle{Accès}{Un compte actif propose \action{Suspend}. Un compte suspendu propose \action{Reactivate}. Chaque action exige une confirmation. L'administrateur ne crée pas de compte client et ne peut supprimer aucun utilisateur.}
+
+\ecran{04}{B}{Comptes livreurs}
+  {Dans \action{Drivers}, l'administrateur recherche un livreur par nom, e-mail, téléphone ou immatriculation. Il peut filtrer par statut du compte, disponibilité et type de véhicule.}
+  {Drivers --- Huit comptes affichés sur douze}
+\bloc{Distinguer accès, disponibilité et activité}
+\regle{Compte}{\action{Active} autorise l'accès à l'application. \action{Suspended} le bloque. Omar Idrissi conserve un compte actif même si son véhicule est en panne.}
+\regle{Disponibilité}{\action{Available} identifie un livreur disponible, \action{Busy} un livreur occupé et \action{Offline} un livreur hors ligne. Cette information est indépendante du statut administratif.}
+\regle{Activité et charge}{La colonne \action{Activity} indique la tournée en cours, une interruption sur incident ou l'absence d'activité. \action{Load} indique le nombre de colis associés. Youssef assure deux livraisons sur RT-038.}
+\regle{Actions}{\action{View} ouvre la fiche et \action{Edit} le formulaire de modification. \action{Add driver} crée un profil. Les actions de suspension et de réactivation dépendent de l'état du compte.}
+
+\ecran{04}{C}{Fiche client}
+  {L'administrateur sélectionne \action{View} dans l'onglet \action{Clients}. Le panneau latéral permet de rapprocher les statistiques du compte de ses dernières livraisons.}
+  {Mouad Fekkak --- Six livraisons depuis son inscription}
+\bloc{Consulter les livraisons et les annulations}
+\regle{Identité}{Le panneau affiche l'identifiant du client, ses coordonnées, son statut et la date de son inscription depuis l'application mobile.}
+\regle{Bilan}{Sur six livraisons, trois ont été effectuées, deux restent ouvertes et une a été annulée. Les livraisons ouvertes comprennent ici une livraison planifiée et une autre en transit.}
+\regle{Historique}{Chaque ligne indique la référence, la date, le trajet et le statut. \action{View all 6} ouvre ADM-03 avec un filtre sur ce client.}
+\regle{Annulations}{Le 13 décembre à 08\,h\,21, le client a annulé \liv{127} au statut \action{Pending} avec le motif \action{Change of plans}. Seul le client propriétaire peut annuler une livraison \action{Pending} ou \action{Scheduled}. \action{Suspend account} concerne uniquement l'accès au compte.}
+
+\ecran{04}{D}{Fiche livreur}
+  {Depuis l'onglet \action{Drivers}, la fiche réunit les données professionnelles, le véhicule, la tournée en cours et les résultats du livreur.}
+  {Youssef Alaoui --- Dépôt de Rabat et tournée RT-038}
+\bloc{Vérifier les capacités et les résultats}
+\regle{Véhicule}{La fiche indique le modèle et l'immatriculation du Renault Kangoo. Sa capacité maximale est de 500 kg et 3 mètres cubes. Les deux colis à bord pèsent ensemble 6,5 kg.}
+\regle{Tournée}{Deux étapes sur quatre sont terminées. L'arrivée au prochain arrêt est prévue à 10\,h\,58. \action{Live Operations} ouvre la carte sur la tournée lorsqu'un suivi est disponible.}
+\regle{Performances}{Sur 18 livraisons effectuées, 17 ont respecté le créneau, soit 94,4\,\% de ponctualité. La tentative en échec est comptée séparément. \action{View all} ouvre les livraisons du livreur dans ADM-03.}
+\regle{Incidents}{La fiche signale une crevaison résolue le 3 novembre. Les incidents et les résultats restent en lecture seule. \action{Edit driver} ouvre les données modifiables du profil.}
+
+\ecran{04}{E}{Création d'un livreur}
+  {\action{Add driver} ouvre le formulaire de création dans l'onglet \action{Drivers}. L'administrateur prépare le compte professionnel et renseigne le véhicule utilisé.}
+  {Nouveau livreur --- Saisie du profil et des capacités de transport}
+\bloc{Renseigner le profil}
+\regle{Identité}{L'administrateur saisit le prénom, le nom, l'adresse e-mail et le téléphone du livreur. L'adresse e-mail sert à lui transmettre son invitation.}
+\regle{Dépôt et véhicule}{L'administrateur sélectionne le dépôt de rattachement et le type de véhicule. Il renseigne la marque, le modèle et le numéro d'immatriculation.}
+\regle{Capacités}{Le poids maximal en kilogrammes et le volume maximal en mètres cubes décrivent deux limites distinctes du véhicule. La charge courante dépend des opérations de livraison.}
+\regle{Création}{\action{Create driver} enregistre le profil et déclenche l'envoi de l'invitation. Le livreur configure lui-même son accès. \action{Cancel} ferme le formulaire sans créer de compte.}
+
+\ecran{04}{F}{Suspension d'un compte}
+  {Depuis un compte actif, l'administrateur sélectionne \action{Suspend} dans la liste ou \action{Suspend account} dans une fiche. La fenêtre rappelle l'identité et le rôle de l'utilisateur.}
+  {Confirmation de la suspension du compte client de Salma El Fassi}
+\bloc{Contrôler la décision et ses effets}
+\regle{Vérification}{Le nom et le rôle permettent de vérifier le compte visé avant de confirmer. La fenêtre explique que l'utilisateur perdra l'accès à l'application jusqu'à la réactivation.}
+\regle{Confirmation}{Seule l'action \action{Suspend account} confirme la suspension. Le compte passe de \action{Active} à \action{Suspended}. Dans la liste, \action{Reactivate} remplace alors \action{Suspend}.}
+\regle{Conservation}{Le système conserve le compte, les livraisons et leurs historiques. La suspension ne supprime aucune donnée et ne permet pas de modifier les événements logistiques.}
+\regle{Retour}{\action{Cancel} ou la croix ferme la fenêtre et laisse le compte actif. Le même mécanisme de confirmation s'applique aux livreurs.}
+
+\ecran{04}{G}{Modification d'un livreur}
+  {\action{Edit} dans le tableau et \action{Edit driver} dans la fiche ouvrent le même formulaire que pour la création. Les champs reprennent les données actuelles du livreur sélectionné.}
+  {Modification du profil de Youssef Alaoui}
+\bloc{Distinguer le profil des opérations en cours}
+\regle{Données personnelles}{L'administrateur peut corriger l'identité et les coordonnées. Aucun mot de passe existant n'est affiché dans la fiche ou le formulaire.}
+\regle{Données professionnelles}{Le dépôt, le type de véhicule, la marque, le modèle, l'immatriculation et les capacités de transport peuvent être mis à jour.}
+\regle{Enregistrement}{\action{Save changes} enregistre les nouvelles données sur le compte existant. La tournée en cours reste consultable. \action{Cancel} ou la croix abandonne les modifications.}
+\regle{Limites}{Le formulaire ne permet ni de modifier la charge réelle ou les performances, ni de choisir les livraisons du livreur. Le système conserve la responsabilité de la planification et des réaffectations.}
+
+\ecran{04}{H}{Réactivation d'un compte}
+  {Pour un compte suspendu, \action{Reactivate} ouvre une fenêtre qui identifie l'utilisateur et rappelle l'effet attendu. Cette opération est commune aux clients et aux livreurs.}
+  {Rétablissement de l'accès mobile de Mehdi Hilal}
+\bloc{Rétablir l'accès au compte existant}
+\regle{Confirmation}{\action{Reactivate account} fait passer le compte de \action{Suspended} à \action{Active}. L'utilisateur retrouve l'accès à l'application mobile. La liste propose à nouveau l'action \action{Suspend}.}
+\regle{Historique}{La réactivation conserve l'identité et les données du compte. Les livraisons terminées ou annulées restent consultables dans leur état final.}
+\regle{Cas du livreur}{Le rétablissement de l'accès ne rend pas le livreur automatiquement disponible et ne lui attribue aucune livraison. Sa disponibilité et sa tournée se consultent dans l'onglet \action{Drivers}.}
+\regle{Annulation}{\action{Cancel} ou la croix ferme la fenêtre sans rétablir l'accès. Le compte reste suspendu.}
+\end{document}
