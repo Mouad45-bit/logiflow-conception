@@ -1,0 +1,80 @@
+% LogiFlow — ADM03 | Shared components
+\input{../../common.tex}
+
+% Read-only delivery register, newest first
+\newcommand{\LFDeliveryRow}[9]{
+ \pgfmathtruncatemacro{\cy}{325+(127-#1)*63}
+ \LFColumn{272}{\cy}{\#DLV-00#1}
+ \LFBody{392}{\cy}{#2}\LFBody{540}{\cy}{#3}\LFBody{665}{\cy}{#4}
+ \LFBody{798}{\cy}{#5}\LFBadge{922}{\cy}#6
+ \LFBody{1052}{\cy}{#7}\LFBody{1148}{\cy}{#8}
+ \LFLink{1328}{\cy}{View}
+ #9}
+\newcommand{\LFRegister}{
+ \LFShell{3}{Deliveries}
+ \LFHeading{Deliveries}{127 deliveries \quad / \quad All creation dates}
+ \LFSearch{254}{207}{460}{Search by reference, client, driver or address}
+ \LFSelect{730}{207}{180}{All statuses}
+ \LFSelect{926}{207}{210}{All dates}
+ \LFButton{1152}{207}{256}{primary}{Advanced filters}
+ \LFGrid{247}
+ \foreach \xx/\labeltext in {272/Reference,392/Client,540/Pickup,665/Drop-off,798/Driver,922/Status,1052/Price (MAD),1148/Created \(\downarrow\),1328/Actions}{
+  \LFColumn{\xx}{272}{\labeltext}}
+ \LFDeliveryRow{127}{Mouad Fekkak}{Agdal}{Technopolis}{---}{{muted}{inactive}{Cancelled}}{65.00}{13 Dec 26, 08:15}{}
+ \LFDeliveryRow{126}{Mouad Fekkak}{Rabat}{Casablanca}{Imane B.}{{primary}{primarycontainer}{Scheduled}}{155.00}{12 Dec 26, 15:45}{}
+ \LFDeliveryRow{125}{Mouad Fekkak}{Agdal}{Technopolis}{Youssef A.}{{primary}{primarycontainer}{In transit}}{45.00}{12 Dec 26, 14:20}{}
+ \LFDeliveryRow{124}{Amal Tahiri}{Hay Riad}{Salé}{Youssef A.}{{primary}{primarycontainer}{In transit}}{55.00}{12 Dec 26, 13:05}{}
+ \LFDeliveryRow{123}{Lina Zahra}{Témara}{Hassan}{Sara A.}{{primary}{primarycontainer}{In transit}}{60.00}{12 Dec 26, 12:10}{\LFStrong{923}{\cy+21}{12}{warning}{8 min late}}
+ \LFDeliveryRow{122}{Adam Saidi}{Rabat}{Tabriquet}{Anas B.}{{primary}{primarycontainer}{Picking up}}{38.00}{12 Dec 26, 11:40}{}
+ \LFDeliveryRow{121}{Nada Alami}{Souissi}{Témara}{Hiba K.}{{primary}{primarycontainer}{Picking up}}{50.00}{12 Dec 26, 10:35}{}
+ \LFDeliveryRow{120}{Mouad Fekkak}{Agdal}{Hassan}{Youssef A.}{{success}{successbg}{Delivered}}{32.00}{12 Dec 26, 08:15}{}
+ \LFPages{127}{16}}
+\newcommand{\LFFilters}{
+ \LFShade\LFCard{384}{108}{1056}{792}
+ \LFTitle{418}{151}{Advanced filters}\LFClose{1014}{151}\LFLine{384}{1056}{189}
+ \LFColumn{418}{222}{Delivery status}
+ \foreach \xx/\yy/\labeltext in {418/262/Pending,570/262/Scheduled,722/262/Picking up,874/262/In transit,418/304/Delivered,570/304/Cancelled,722/304/Failed}{
+  \draw[outline,rounded corners=3pt] (\xx,\yy-9) rectangle ++(18,18);
+  \LFBody{\xx+28}{\yy}{\labeltext}}
+ \LFColumn{418}{358}{Created from}\LFColumn{732}{358}{Through}
+ \LFBox{418}{399}{290}{DD / MM / YYYY}\LFBox{732}{399}{290}{DD / MM / YYYY}
+ \LFColumn{418}{460}{Pickup city}\LFColumn{732}{460}{Drop-off city}
+ \LFSelect{418}{501}{290}{All cities}\LFSelect{732}{501}{290}{All cities}
+ \LFColumn{418}{562}{Driver}\LFColumn{732}{562}{Operational alerts}
+ \LFSelect{418}{603}{290}{Any driver}\LFSelect{732}{603}{290}{All deliveries}
+ \LFNote{418}{662}{Select multiple statuses or leave them blank to include all deliveries.}
+ \LFLine{384}{1056}{703}
+ \LFColumn{418}{747}{Reset all}\LFBox{735}{747}{104}{Cancel}
+ \LFButton{853}{747}{169}{primary}{Apply filters}}
+% Expanded timeline: immutable events in reverse chronological order
+\newcommand{\LFDeliveryDetails}{
+ \LFDrawer{Delivery details}
+ \LFStrong{842}{119}{24}{primary}{\#DLV-00123}
+ \LFBadge{1035}{119}{primary}{primarycontainer}{In transit}
+ \LFButton{1205}{119}{203}{primary}{View live GPS}
+ \LFPair{842}{174}{Client and sender}{Lina Zahra \quad +212 6 41 20 10 23}
+ \LFPair{1132}{174}{Recipient}{Rami Tazi \quad +212 6 12 40 31 75}
+ \LFLine{842}{1408}{229}
+ \draw[bordercolor,line width=2pt] (850,264)--(850,343);
+ \LFDot{850}{264}{success}\LFDot{850}{343}{primary}
+ \LFColumn{870}{264}{Pickup complete \quad / \quad 18 Avenue Hassan II, Témara}
+ \LFNote{870}{293}{13 Dec 2026 \quad 09:15 -- 09:45 \quad / \quad Collected at 09:32}
+ \LFColumn{870}{343}{Drop-off ahead \quad / \quad 6 Rue de Fès, Hassan, Rabat}
+ \LFNote{870}{372}{13 Dec 2026 \quad 10:00 -- 10:30}
+ \LFBadge{1140}{372}{warning}{warningbg}{ETA 10:38 \quad 8 min late}
+ \LFPair{842}{422}{Package}{Books \quad 3 kg \quad 35 \(\times\) 25 \(\times\) 15 cm}
+ \LFPair{1132}{422}{Price}{60.00 MAD}
+ \LFPair{842}{490}{Assigned driver}{Sara Amrani \quad / \quad RT-041}
+ \LFPair{1132}{490}{Incident INC-014}{Breakdown \quad / \quad Handoff complete}
+ \LFLine{842}{1408}{546}
+ \LFTitle{842}{579}{Event history}\LFColumn{1340}{579}{Hide}
+ \draw[inactive,line width=2pt] (850,620)--(850,858);
+ \LFEvent{620}{warning}{13 Dec 10:11}{Delivery resumed. ETA updated to 10:38.}
+ \LFEvent{654}{success}{13 Dec 10:10}{Sara confirmed receipt of the parcel in Hay Riad.}
+ \LFEvent{688}{primary}{13 Dec 09:58}{AI recalculated routes RT-032 and RT-041.}
+ \LFEvent{722}{primary}{13 Dec 09:57}{AI reassigned delivery from Omar to Sara.}
+ \LFEvent{756}{error}{13 Dec 09:56}{Omar reported a breakdown. Delivery paused.}
+ \LFEvent{790}{success}{13 Dec 09:32}{Omar collected the parcel in Témara.}
+ \LFEvent{824}{primary}{12 Dec 16:30}{AI assigned Omar Idrissi to the delivery.}
+ \LFEvent{858}{muted}{12 Dec 12:10}{Lina created the delivery.}
+}
