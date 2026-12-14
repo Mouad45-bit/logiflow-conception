@@ -1,0 +1,184 @@
+% LogiFlow — ADM02 | Shared components
+\input{../../common.tex}
+
+% Map palette from CLI-06
+\definecolor{mapbg}{HTML}{ECEFE8}
+\definecolor{building}{HTML}{E0E3DA}
+\definecolor{blockedge}{HTML}{D8DCD2}
+\definecolor{park}{HTML}{D5E5C9}
+\definecolor{water}{HTML}{C8E1EA}
+\newcommand{\LFRoad}[1]{\draw[blockedge,line width=16pt] #1;
+ \draw[white,line width=12pt] #1;}
+\newcommand{\LFCity}{
+ \fill[mapbg] (0,0) rectangle (1154,626);
+ \foreach \xpos/\ypos/\angle in {-100/30/14,295/-100/-12,686/-50/18,930/100/-25,-60/355/-9,375/315/16,786/365/-12}{
+  \begin{scope}[shift={(\xpos,\ypos)},rotate=\angle]
+  \foreach \i in {0,...,5}{
+   \draw[white,line width=5pt] (0,62*\i)--(420,62*\i);
+   \draw[white,line width=6pt] (84*\i,0)--(84*\i,310);}
+  \foreach \i in {0,...,4}{\foreach \j in {0,...,4}{
+   \begin{scope}[shift={(84*\i,62*\j)}]
+    \path[fill=building,draw=blockedge] (8,8) rectangle (34,51)
+       (42,9) rectangle (75,26) (48,34) rectangle (75,52);
+   \end{scope}}}
+  \end{scope}}
+ \fill[park] (20,328)--(134,279)--(177,368)--(80,403)--cycle
+ (642,492)--(761,383)--(879,448)--(705,580)--cycle;
+ \fill[water] (0,0)--(0,210)--(124,116)--(265,0)--cycle;
+ \draw[water,line width=37pt] (140,0) .. controls (300,120) and (430,36) .. (503,222)
+ .. controls (582,410) and (775,254) .. (896,332)--(1170,455);
+ \foreach \r in {{(0,580)--(180,422)--(268,340)--(395,260)--(527,178)--(740,120)--(1170,12)},
+ {(98,650)--(300,530)--(411,393)--(460,220)--(532,-20)},
+ {(0,210)--(268,340)--(411,393)--(621,397)--(987,605)--(1180,580)},
+ {(190,-20)--(230,160)--(395,260)--(620,298)--(740,120)--(735,0)},
+ {(50,650)--(180,422)--(230,160)--(369,-20)},
+ {(0,400)--(225,270)--(358,132)--(527,178)--(620,298)--(621,397)--(550,650)},
+ {(722,650)--(900,340)--(1010,48)}}{\LFRoad{\r}}
+ \foreach \xx/\yy/\name in {96/551/Témara,201/473/Hay Riad,200/307/Agdal,320/187/RABAT,565/83/SALÉ,632/162/Technopolis,870/235/Tabriquet,477/484/Souissi}{
+ \node[text=framecolor,fill=mapbg,inner sep=3pt,font=\sffamily\bfseries\large] at (\xx,\yy) {\name};}
+}
+\newcommand{\LFMarker}[4]{\fill[#3,draw=white,line width=2pt] (#1,#2) circle(14pt);
+ \node[anchor=center,text=white,font=\bfseries\sffamily\large] at (#1,#2) {#4};}
+% Route identity is independent of alert severity.
+\definecolor{routeBlue}{HTML}{23549B}
+\definecolor{routePurple}{HTML}{7542A4}
+\definecolor{routeBrown}{HTML}{80523F}
+\newcommand{\LFStopPin}[5]{
+ \begin{scope}[shift={(#1,#2)}]
+ \if P#4
+  \fill[#3,draw=white,line width=2pt,rounded corners=5pt] (-16,-15) rectangle (16,15);
+ \else
+  \fill[#3,draw=white,line width=2pt] (0,0) circle(17pt);
+ \fi
+ \node[anchor=center,text=white,font=\bfseries\sffamily\large] at (0,0) {#4#5};
+ \end{scope}}
+\newcommand{\LFDriverPin}[3]{\fill[#3,draw=white,line width=2pt] (#1,#2) circle(16pt);
+ \fill[white] (#1-7,#2+6)--(#1+7,#2-8)--(#1+4,#2+9)--(#1,#2+3)--cycle;}
+\newcommand{\LFMap}[1]{
+ \LFShell{2}{Live Operations}
+ \LFHeading{Live Operations}{4 active drivers \quad / \quad 5 deliveries in progress \quad / \quad 1 delay}
+ \LFDot{1180}{135}{success}\LFNote{1195}{135}{GPS updated at 10:12:00}
+ \LFSearch{254}{210}{452}{Search driver or delivery reference}
+ \LFSelect{720}{210}{210}{All vehicles}\LFSelect{944}{210}{219}{All activities}
+ \LFSelect{1177}{210}{231}{All alerts}
+ \begin{scope}[shift={(254,248)}]
+ \clip[rounded corners=14pt] (0,0) rectangle (1154,626);
+ \LFCity
+ % Overview, driver, incident, stop and delay
+ \colorlet{bluePin}{routeBlue}\colorlet{purplePin}{routePurple}
+ \colorlet{greenPin}{teal}\colorlet{brownPin}{routeBrown}
+ \ifnum#1=1
+  \colorlet{purplePin}{routePurple!42}\colorlet{greenPin}{teal!42}
+  \colorlet{brownPin}{routeBrown!42}
+  \draw[muted,line width=5pt,dashed] (180,422)--(268,340)--(395,260);
+  \draw[routeBlue,line width=6pt] (395,260)--(527,178)--(740,120);
+  \draw[routeBlue,line width=5pt,densely dotted] (740,120)--(620,298);
+  \draw[routeBlue,line width=2pt] (395,260) circle(23pt);
+ \fi
+ \ifnum#1=3
+  \draw[teal,line width=5pt] (151,261)--(225,270)--(230,160);
+  \draw[teal,line width=2pt,rounded corners=8pt] (208,139) rectangle (252,181);
+  \LFBadge{261}{146}{teal}{surface}{Pickup 1}
+ \fi
+ \ifnum#1=4
+  \draw[routePurple,line width=5pt] (356,462)--(411,393)--(460,220)--(527,178)--(358,132);
+  \draw[warning,line width=2pt,rounded corners=16pt] (377,437) rectangle (461,473);
+ \fi
+ % Completed stops keep the route outline and sequence number.
+ \foreach \xx/\yy/\seq in {180/422/1,268/340/2}{
+  \draw[bluePin,rounded corners=6pt,line width=3pt] (\xx-18,\yy-17) rectangle ++(36,34);
+  \LFStopPin{\xx}{\yy}{muted}{P}{\seq}}
+ \LFStopPin{740}{120}{bluePin}{D}{3}\LFStopPin{620}{298}{bluePin}{D}{4}
+ \LFDriverPin{395}{260}{bluePin}\LFDriverPin{356}{462}{purplePin}
+ \LFDriverPin{151}{261}{greenPin}\LFDriverPin{580}{407}{brownPin}
+ \LFStopPin{230}{160}{greenPin}{P}{1}\LFStopPin{621}{397}{brownPin}{P}{1}
+ \LFStopPin{358}{132}{purplePin}{D}{2}\LFStopPin{900}{340}{greenPin}{D}{2}
+ \LFStopPin{550}{559}{brownPin}{D}{2}
+ \LFMarker{300}{530}{error}{!}
+ \LFBadge{383}{455}{warning}{warningbg}{+8 min}
+ \ifnum#1=1 \LFBadge{424}{265}{routeBlue}{surface}{Youssef A.}\fi
+ \ifnum#1=2 \draw[error,line width=2pt] (300,530) circle(21pt);
+ \LFBadge{331}{530}{error}{surface}{INC-014 \quad Hay Riad}\fi
+ \ifnum#1=0
+  \LFCard{798}{18}{1136}{135}
+  \LFColumn{818}{42}{Drivers and routes}
+  \foreach \xx/\yy/\col/\person in {823/77/routeBlue/Youssef A.,974/77/routePurple/Sara A.,823/110/teal/Anas B.,974/110/routeBrown/Hiba K.}{
+   \LFDot{\xx}{\yy}{\col}\LFBody{\xx+14}{\yy}{\person}}
+ \fi
+ \LFCard{18}{18}{66}{164}
+ \foreach \yy/\sign in {42/+,90/-}{\node[anchor=center,font=\Large\bfseries] at (42,\yy) {\(\sign\)};}
+ \LFLine{19}{65}{66}\LFLine{19}{65}{114}
+ \draw[glyph,primary] (42,139) circle(9pt) (42,126)--(42,152) (29,139)--(55,139);
+ \LFCard{14}{578}{750}{620}
+ \LFDriverPin{39}{599}{primary}\LFNote{62}{599}{Driver}
+ \LFStopPin{135}{599}{primary}{P}{}\LFNote{158}{599}{Pickup}
+ \LFStopPin{234}{599}{primary}{D}{}\LFNote{257}{599}{Drop-off}
+ \LFDot{343}{599}{muted}\LFNote{357}{599}{Completed}
+ \LFMarker{459}{599}{error}{!}\LFNote{480}{599}{Incident}
+ \LFDot{564}{599}{warning}\LFNote{577}{599}{Delay}
+ \LFColumn{631}{599}{1 = first stop}
+ \end{scope}}
+\newcommand{\LFMapPanel}[1]{\LFCard{1032}{262}{1394}{860}
+ \LFTitle{1054}{293}{#1}\LFClose{1363}{293}\LFLine{1054}{1372}{320}}
+\newcommand{\LFRoute}{
+ \LFMapPanel{Youssef Alaoui}
+ \LFBadge{1054}{350}{primary}{primarycontainer}{Busy}
+ \LFBody{1135}{350}{Renault Kangoo}
+ \LFTitle{1054}{395}{Route RT-038}
+ \LFNote{1054}{426}{2 of 4 stops complete \quad / \quad 21 km left}
+ \fill[inactive,rounded corners=3pt] (1054,446) rectangle (1372,452);
+ \fill[success,rounded corners=3pt] (1054,446) rectangle (1213,452);
+ \draw[inactive,line width=2pt] (1070,488)--(1070,698);
+ \foreach \yy/\col/\stage/\ref/\place/\stamp [count=\seq] in {
+ 488/muted/Pickup/124/Hay Riad/09:50,558/muted/Pickup/125/Agdal/10:08,
+ 628/routeBlue/Drop-off/125/Technopolis/ETA 10:58,698/routeBlue/Drop-off/124/Salé/ETA 11:14}{
+  \LFMarker{1070}{\yy}{\col}{\seq}\LFColumn{1096}{\yy}{\stage\quad \#DLV-00\ref}
+  \LFNote{1096}{\yy+24}{\place}\LFBody{1287}{\yy+24}{\stamp}}
+ \LFLine{1054}{1372}{754}
+ \LFStrong{1054}{785}{16}{primary}{Next stop \quad Technopolis}
+ \LFNote{1054}{814}{Dashed: completed \quad Dotted: later}
+ \LFLink{1054}{840}{View delivery \#DLV-00125}
+}
+\newcommand{\LFIncident}{
+ \LFMapPanel{Incident INC-014}
+ \LFBadge{1054}{351}{error}{errorbg}{Breakdown}\LFBody{1180}{351}{Hay Riad}
+ \LFPair{1054}{398}{Reported by}{Omar Idrissi \quad / \quad Route RT-032}
+ \LFPair{1054}{468}{Affected delivery}{\#DLV-00123 \quad In transit}
+ \LFTitle{1054}{545}{Automatic recovery}
+ \foreach \yy/\stamp/\event in {586/09:56/Breakdown reported,623/09:57/AI reassigned to Sara Amrani,660/09:58/AI updated both routes,697/10:10/Physical handoff confirmed,734/10:11/Delivery resumed with Sara}{
+  \LFNote{1054}{\yy}{\stamp}\LFBody{1114}{\yy}{\event}}
+ \LFLine{1054}{1372}{758}
+ \LFBody{1054}{788}{Drop-off window \quad 10:00 -- 10:30}
+ \LFLink{1238}{827}{View delivery}
+ \LFBadge{1054}{827}{warning}{warningbg}{ETA 10:38 \quad 8 min late}
+}
+% Operation, delivery, status, contact, address, window, ETA, driver, route
+\newcommand{\LFStopDetails}[9]{
+ \def\operation{#1}\def\pickup{Pickup}
+ \ifx\operation\pickup\def\contactRole{Sender}\else\def\contactRole{Recipient}\fi
+ \LFMapPanel{#1 details}
+ \LFBadge{1054}{356}{teal}{teal!10}{#1}\LFColumn{1180}{356}{#2}
+ \LFPair{1054}{401}{Delivery status}{#3}
+ \LFPair{1054}{471}{\contactRole}{#4}
+ \LFPair{1054}{541}{Address}{#5}
+ \LFPair{1054}{611}{Availability today}{#6}
+ \LFPair{1260}{611}{ETA}{#7}
+ \LFLine{1054}{1372}{667}
+ \LFDot{1060}{704}{teal}\LFColumn{1076}{704}{#8}
+ \LFNote{1076}{733}{#9}
+ \LFButton{1054}{803}{318}{primary}{View delivery}}
+\newcommand{\LFDelayDetails}{
+ \LFMapPanel{Predicted delay}
+ \LFBadge{1054}{356}{warning}{warningbg}{8 min late}
+ \LFColumn{1180}{356}{\#DLV-00123}
+ \LFPair{1054}{402}{Drop-off}{6 Rue de Fès, Hassan, Rabat}
+ \LFPair{1054}{472}{Agreed window}{10:00 -- 10:30}
+ \LFPair{1260}{472}{Updated ETA}{10:38}
+ \LFDot{1060}{548}{routePurple}\LFColumn{1076}{548}{Sara Amrani}
+ \LFNote{1076}{576}{RT-041 \quad / \quad In transit}
+ \LFLine{1054}{1372}{610}
+ \LFColumn{1054}{644}{Breakdown in Hay Riad}
+ \LFBody{1054}{678}{10:10 \quad Physical handoff confirmed}
+ \LFBody{1054}{710}{10:11 \quad Client notified of new ETA}
+ \LFLink{1054}{752}{View incident INC-014}
+ \LFButton{1054}{803}{318}{primary}{View delivery}}
