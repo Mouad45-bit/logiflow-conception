@@ -1,0 +1,139 @@
+% LogiFlow — CLI-07 | Delivery Cancellation
+% Shared components from the client design system
+\input{../../CLI02/common.tex}
+
+\definecolor{rose}{HTML}{FFEDEF}
+\colorlet{ink}{primary}
+\colorlet{edge}{bordercolor}
+\colorlet{danger}{error}
+\colorlet{sky}{primarycontainer}
+\colorlet{blue}{primary}
+\colorlet{mint}{successbg}
+
+% Donnees communes
+\newcommand{\deliveryID}{\#DLV-00127}
+\newcommand{\reasonText}{Change of plans}
+\newcommand{\priceText}{65.00 MAD}
+\newcommand{\sizeUI}[1]{\fontsize{#1}{#1}\selectfont}
+\tikzset{
+  mobile/.style={x=1pt,y=-1pt,line cap=round,line join=round,
+    every node/.style={inner sep=0pt,text=ink,font=\sffamily\sizeUI{14}}},
+  panel/.style={fill=surface,draw=edge,rounded corners=16pt,line width=1pt},
+  cancelSmall/.style={anchor=west,text=muted,font=\sffamily\sizeUI{13}},
+  cancelHeading/.style={font=\sffamily\bfseries\sizeUI{19}},
+  boldtext/.style={font=\sffamily\bfseries\sizeUI{15}}
+}
+
+
+% Cadre et barre d'etat dans le repere commun de CLI02.
+\newcommand{\LFCancelHeader}[1]{%
+    \LFPhoneFrame
+    \LFStatusBar
+    \LFBackIcon{0.68}{1.18}{primary}
+    \node[font=\large\bfseries,text=primary,anchor=west]
+        at (1.04,1.18) {#1};
+    \draw[bordercolor] (0.05,1.67)--(8.35,1.67);
+    \fill[foreground,rounded corners=2pt]
+        (3.05,16.51) rectangle (5.35,16.61);
+}
+
+% Contenu mobile centre dans le cadre de 8.4 x 16.8 cm.
+\newcommand{\LFCancelScreen}[1]{%
+    \ifnum#1=3
+        \LFCancelHeader{Cancellation confirmed}
+    \else
+        \LFCancelHeader{Cancel delivery}
+    \fi
+    \begin{scope}[shift={(0.30,0)},scale=0.567,transform shape,mobile]
+        \ifnum#1=3
+            \cancelSuccess
+        \else
+            \cancelForm
+        \fi
+    \end{scope}
+    \ifnum#1=2
+        \fill[framecolor,opacity=.57,rounded corners=21pt]
+            (0.04,0.04) rectangle (8.36,16.76);
+        \begin{scope}[shift={(0.30,0)},scale=0.567,transform shape,mobile]
+            \confirmDialog
+        \end{scope}
+    \fi
+}
+
+\newcommand{\actionButton}[6]{%
+  \path[fill=#3,draw=#4,rounded corners=12pt] (#1,#2) rectangle (390-#1,#2+46);
+  \node[boldtext,text=#5] at (195,#2+23) {#6};
+}
+\newcommand{\secondaryButton}[3]{\actionButton{#1}{#2}{white}{edge}{ink}{#3}}
+\newcommand{\dangerButton}[3]{\actionButton{#1}{#2}{danger}{danger}{white}{#3}}
+\newcommand{\optionRow}[3]{%
+  \draw[edge] (35,#1-22)--(355,#1-22);
+  \draw[#2,line width=1.6pt] (45,#1) circle (8pt);
+  \node[anchor=west] at (65,#1) {#3};
+}
+
+% CLI-07-A | Motif selectionne
+\newcommand{\cancelForm}{%
+  \path[panel] (19,98) rectangle (371,226);
+  \node[cancelSmall] at (35,122) {Delivery reference};
+  \fill[sky,rounded corners=12pt] (279,110) rectangle (355,134);
+  \node[font=\sffamily\bfseries\sizeUI{13}] at (317,122) {Pending};
+  \node[cancelHeading,anchor=west] at (35,147) {\deliveryID};
+  \node[cancelSmall] at (35,171) {Rabat, Agdal $\rightarrow$ Salé, Technopolis};
+  \draw[edge] (35,189)--(355,189);
+  \node[cancelSmall] at (35,207) {Delivery price};
+  \node[boldtext,anchor=east] at (355,207) {\priceText};
+
+  \path[panel] (19,239) rectangle (371,526);
+  \node[anchor=west,font=\sffamily\bfseries\sizeUI{17}] at (35,262) {Why are you cancelling?};
+  \node[cancelSmall] at (35,284) {Select one reason.};
+  \optionRow{322}{muted}{I no longer need this delivery}
+  \optionRow{366}{muted}{Incorrect delivery information}
+  \optionRow{410}{blue}{\textbf{\reasonText}}
+  \fill[blue] (45,410) circle (4.5pt);
+  \optionRow{454}{muted}{Delivery timing no longer works}
+  \optionRow{498}{muted}{Other}
+
+  \node[cancelSmall] at (20,549) {Additional details (optional)};
+  \path[panel,rounded corners=11pt] (19,565) rectangle (371,624);
+  \node[anchor=west,text=muted] at (33,586) {Tell us more\ldots};
+  \fill[rose,rounded corners=12pt] (19,636) rectangle (371,704);
+  \node[anchor=west,text=danger] at (33,652) {\textbf{Cancellation is final.}};
+  \node[cancelSmall,text=danger] at (33,673) {You will need to create a new delivery if you};
+  \node[cancelSmall,text=danger] at (33,689) {change your mind.};
+  \dangerButton{19}{716}{Continue}
+  \secondaryButton{19}{770}{Keep delivery}
+}
+
+% CLI-07-B | Fenetre de confirmation
+\newcommand{\confirmDialog}{%
+  \fill[white,rounded corners=22pt] (24,254) rectangle (366,590);
+  \fill[rose] (195,300) circle (26pt);
+  \draw[danger,line width=3.6pt] (195,288)--(195,302);
+  \fill[danger] (195,311) circle (2.2pt);
+  \node[cancelHeading] at (195,351) {Cancel this delivery?};
+  \node[text=muted] at (195,381) {Delivery \deliveryID{} will be cancelled.};
+  \node[text=muted] at (195,401) {This action cannot be undone.};
+  \node at (195,436) {Reason: \textbf{\reasonText}};
+  \dangerButton{45}{467}{Confirm cancellation}
+  \secondaryButton{45}{523}{Keep delivery}
+}
+
+% CLI-07-C | Annulation reussie
+\newcommand{\cancelSuccess}{%
+  \fill[mint] (195,177) circle (34pt);
+  \draw[success,line width=4pt] (180,177)--(190,187)--(211,166);
+  \node[cancelHeading] at (195,245) {Delivery cancelled};
+  \node[text=muted] at (195,274) {Your delivery has been cancelled successfully.};
+  \path[panel] (19,321) rectangle (371,478);
+  \node[cancelSmall] at (35,349) {Delivery reference};
+  \fill[rose,rounded corners=12pt] (265,337) rectangle (355,361);
+  \node[text=danger,font=\sffamily\bfseries\sizeUI{13}] at (310,349) {Cancelled};
+  \node[cancelHeading,anchor=west] at (35,377) {\deliveryID};
+  \draw[edge] (35,401)--(355,401);
+  \node[cancelSmall] at (35,425) {Cancellation reason};
+  \node[boldtext,anchor=west] at (35,451) {\reasonText};
+  \actionButton{19}{716}{ink}{ink}{white}{View delivery}
+  \secondaryButton{19}{770}{My deliveries}
+}
+
