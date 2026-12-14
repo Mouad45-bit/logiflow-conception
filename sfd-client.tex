@@ -1,0 +1,185 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=18mm,top=21mm,bottom=21mm,headheight=15pt]{geometry}
+\usepackage{svg,tabularx,array,fancyhdr}
+\IfFileExists{french.ldf}{\usepackage[french]{babel}}{}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{navy}{HTML}{173B67}
+\definecolor{blue}{HTML}{33668D}
+\definecolor{ink}{HTML}{233647}
+\definecolor{rulegray}{HTML}{CEDBE6}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.22}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{navy}\textbf{LogiFlow}\quad Application mobile}
+\fancyhead[R]{\small\color{blue}Spécifications fonctionnelles détaillées}
+\fancyfoot[L]{\small\color{blue}Interfaces client\quad / \quad Version 1.0}
+\fancyfoot[R]{\small\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\newcommand{\action}[1]{\textit{#1}}
+\newcommand{\titre}[2]{%
+  \par\noindent{\small\bfseries\color{blue}CLI-#1}\quad
+  {\LARGE\bfseries\color{navy}#2}\par
+  {\color{navy}\hrule height 1pt}\vspace{2mm}}
+\newcommand{\bloc}[1]{\par\addvspace{3mm}{\large\bfseries\color{navy}#1}\par\nobreak}
+\newcommand{\regle}[2]{\par\smallskip\noindent
+  \begin{minipage}[t]{.23\linewidth}\raggedright\bfseries\color{navy}#1\end{minipage}%
+  \hfill\begin{minipage}[t]{.745\linewidth}\raggedright #2\end{minipage}\par}
+% Le nom d'export est unique, y compris pour les trois fichiers code.svg.
+\svgsetup{inkscapelatex=false,inkscapearea=drawing}
+\newcommand{\vue}[4]{%
+  \begin{minipage}[t]{#1\linewidth}\centering\vspace{0pt}%
+    \includesvg[inkscapename=lf#2,width=\linewidth,height=145mm,keepaspectratio]{client/#3}\par
+    \vspace{1mm}{\small\bfseries\color{navy}#4}\par
+  \end{minipage}}
+\newcommand{\trio}[3]{\par\medskip\noindent#1\hfill#2\hfill#3\par\medskip}
+\newcommand{\duo}[2]{\par\medskip\noindent\hspace*{.075\linewidth}#1\hfill#2\hspace*{.075\linewidth}\par\medskip}
+\begin{document}
+\color{ink}
+\thispagestyle{plain}
+{\color{navy}\hrule height 1.2pt}
+\vspace{4mm}
+{\LARGE\bfseries\color{navy}Spécifications fonctionnelles détaillées\par}
+{\large\color{blue}LogiFlow --- Interfaces client de l'application mobile\par}
+\vspace{2mm}
+{\color{navy}\hrule height .7pt}
+\smallskip
+{\small FEKKAK Mouad et DRISSI Marwane \hfill Version 1.0 --- En attente de validation\par}
+\bloc{Périmètre}
+Ce document décrit le parcours du client authentifié, de la création d'une
+livraison à son suivi ou à son annulation. Le client accède uniquement à ses
+propres livraisons. Les interfaces communes, dont les notifications et le
+profil, seront traitées séparément.
+
+\vspace{4mm}
+\titre{01}{Accueil client}
+\noindent
+\vue{.355}{1}{CLI01/CLI01}{Accueil du client}\hfill
+\begin{minipage}[t]{.58\linewidth}\vspace{0pt}\raggedright
+\bloc{Créer une livraison}
+\action{Create delivery} ouvre le formulaire CLI-02. Cette action reste
+disponible même si le client n'a encore aucune livraison.
+
+\bloc{Consulter une livraison}
+L'accueil présente au maximum deux livraisons actives et la dernière
+livraison terminée. En l'absence de livraison, un message l'indique.
+
+Le chevron développe la carte pour afficher les adresses et les créneaux.
+\action{View delivery} ouvre la fiche correspondante dans CLI-05.
+
+\bloc{Retrouver la liste complète}
+L'accès choisi détermine l'onglet ouvert dans CLI-04.
+
+\smallskip
+\begin{tabularx}{\linewidth}{@{}Xl@{}}
+\textbf{Accès} & \textbf{Onglet}\\ \hline
+\action{Deliveries} & All\\
+\action{View all} des livraisons actives & Active\\
+\action{View all} des livraisons récentes & History
+\end{tabularx}
+\end{minipage}
+
+\newpage
+\titre{02}{Saisie d'une livraison}
+Le client renseigne les deux points du trajet, puis décrit le colis.
+Il peut revenir à une étape précédente sans perdre sa saisie.
+\trio
+  {\vue{.315}{2}{CLI02/CLI02-A/CLI02-A}{A. Enlèvement}}
+  {\vue{.315}{3}{CLI02/CLI02-B/CLI02-B}{B. Remise}}
+  {\vue{.315}{4}{CLI02/CLI02-C/CLI02-C}{C. Colis}}
+\bloc{Saisie et contrôles}
+\regle{Enlèvement et remise}{Pour chaque point, le client indique le nom, le téléphone, l'adresse géolocalisée, la date et l'heure. Les instructions sont facultatives.}
+\regle{Disponibilités}{Chaque créneau dure 30 minutes. Pour 10\,h, il s'étend de 9\,h\,45 à 10\,h\,15. L'enlèvement ne peut pas débuter dans le passé et le trajet doit être réalisable entre les deux créneaux.}
+\regle{Colis}{Le client précise la catégorie, la description, la fragilité, le poids et les trois dimensions. Le poids et les dimensions doivent être strictement positifs.}
+\regle{Calcul du prix}{\action{Calculate price} vérifie les données et la faisabilité du transport. En cas de succès, le système calcule le prix et ouvre CLI-03. Sinon, il indique le problème à corriger.}
+\regle{Abandon}{La fermeture du formulaire exige une confirmation. À ce stade, aucune livraison n'a été créée.}
+
+\newpage
+\titre{03}{Récapitulatif et confirmation}
+Le client vérifie les informations saisies et le prix calculé en dirhams avant de confirmer sa demande.
+\duo
+  {\vue{.39}{5}{CLI03/CLI03}{Récapitulatif avant création}}
+  {\vue{.39}{6}{CLI03/confirmation}{Confirmation après création}}
+\bloc{De la vérification à la création}
+\regle{Corriger}{Chaque carte permet de revenir à l'étape correspondante de CLI-02. Le système recalcule le prix si nécessaire et vérifie à nouveau la faisabilité si les contraintes changent.}
+\regle{Confirmer}{\action{Confirm delivery} crée une seule livraison, même en cas d'appuis répétés. Si la création échoue, la saisie est conservée.}
+\regle{Consulter}{Après création, \action{Delivery confirmed!} affiche la référence unique. \action{View delivery} ouvre CLI-05 et \action{Back to home} revient à CLI-01. L'affectation d'un livreur intervient ultérieurement.}
+
+\newpage
+\titre{04}{Mes livraisons}
+Le client retrouve ses livraisons par ordre de création décroissant.
+La liste se charge progressivement et indique le nombre de résultats.
+\duo
+  {\vue{.39}{7}{CLI04/CLI04}{Liste des livraisons}}
+  {\vue{.39}{8}{CLI04/filters}{Filtres avancés}}
+\bloc{Recherche et consultation}
+\regle{Onglets}{\action{All} regroupe toutes les livraisons créées. \action{Active} affiche celles en cours. \action{History} regroupe les livraisons terminées, annulées ou en échec définitif.}
+\regle{Recherche}{Le client peut saisir une partie de la référence ou de l'une des deux adresses. La recherche ignore la casse et se combine avec l'onglet et les filtres.}
+\regle{Filtres}{Le client peut sélectionner plusieurs statuts et une période de création. La date de début ne peut pas dépasser la date de fin. Un message signale l'absence de résultat.}
+\regle{Consultation}{Le chevron développe la carte. \action{View delivery} ouvre CLI-05, où le client retrouve les actions autorisées pour cette livraison.}
+
+\newpage
+\titre{05}{Détail d'une livraison}
+La fiche présente la référence, le statut, le trajet, les informations du colis
+et le prix. Elle affiche les coordonnées du livreur après son affectation.
+
+\medskip\noindent
+\vue{.238}{9}{CLI05/CLI05-A/code}{A. En attente}\hfill
+\vue{.238}{10}{CLI05/CLI05-B/code}{B. En transit}\hfill
+\vue{.238}{12}{CLI05/CLI05-C/code}{C. Livrée}\hfill
+\vue{.238}{11}{CLI05/CLI05-B/timeline}{Chronologie}\par
+
+\bloc{Actions autorisées selon le statut}
+Le serveur vérifie le propriétaire de la livraison et son statut au moment
+de chaque action. Les livraisons terminées restent consultables.
+
+\medskip
+\begin{tabularx}{\linewidth}{@{}Xccc@{}}
+\textbf{Statut} & \textbf{Suivi GPS} & \textbf{Contact livreur} & \textbf{Annulation}\\ \hline
+Pending & Non & Non & Oui\\
+Scheduled & Non & Oui & Oui\\
+Picking up & Oui & Oui & Non\\
+In transit & Oui & Oui & Non\\
+Delivered, Cancelled, Failed & Non & Non & Non\\ \hline
+\end{tabularx}
+\bloc{Progression et navigation}
+\regle{Chronologie}{Le chevron de \action{Delivery timeline} ouvre ou réduit la liste des événements, du plus récent au plus ancien. La progression indique uniquement les étapes accomplies.}
+\regle{Actions}{\action{Track delivery} ouvre le suivi CLI-06. \action{Cancel delivery} ouvre le formulaire CLI-07. Le retour après une création confirmée ne rouvre pas le formulaire de saisie.}
+
+\newpage
+\titre{06}{Suivi en temps réel}
+Depuis CLI-05, le client suit le livreur affecté et consulte son heure
+d'arrivée estimée au prochain point du trajet.
+\trio
+  {\vue{.315}{13}{CLI06/CLI06-A/CLI06-A}{A. Vers l'expéditeur}}
+  {\vue{.315}{14}{CLI06/CLI06-B/CLI06-B}{B. Vers le destinataire}}
+  {\vue{.315}{15}{CLI06/CLI06-B/collapsed}{Panneau réduit}}
+\bloc{Lecture de la carte}
+\regle{Picking up}{Le trajet actif relie le livreur au point d'enlèvement. La portion vers le destinataire apparaît en pointillés. L'heure estimée concerne l'enlèvement.}
+\regle{In transit}{Après récupération du colis, une coche identifie l'enlèvement effectué. Le trajet actif et l'heure estimée concernent désormais la remise au destinataire.}
+\regle{Panneau inférieur}{Le client peut réduire le panneau, déplacer la carte, zoomer ou recentrer la vue sans interrompre le suivi. Les adresses des autres clients restent masquées.}
+\regle{Heure estimée}{Le système signale une avance ou un retard prévisible sans modifier le créneau convenu.}
+\regle{Perte du signal}{La carte identifie la dernière position connue. Une estimation périmée ne doit plus apparaître comme actuelle. Le suivi s'arrête dès que la livraison atteint un état terminal.}
+
+\newpage
+\titre{07}{Annulation d'une livraison}
+Depuis CLI-05, le client peut demander l'annulation d'une livraison
+\action{Pending} ou \action{Scheduled}. Dès le passage à \action{Picking up},
+l'annulation devient indisponible.
+\trio
+  {\vue{.315}{16}{CLI07/CLI07-A/CLI07-A}{A. Choix du motif}}
+  {\vue{.315}{17}{CLI07/CLI07-B/CLI07-B}{B. Confirmation}}
+  {\vue{.315}{18}{CLI07/CLI07-C/CLI07-C}{C. Annulation réussie}}
+\bloc{Décision du client et réponse du système}
+\regle{Motif}{Le client choisit un seul motif. Le commentaire est limité à 500 caractères et devient obligatoire pour \action{Other}. \action{Continue} reste désactivé tant que la saisie est invalide.}
+\regle{Confirmation}{\action{Continue} ouvre une fenêtre qui rappelle la référence, le motif et le caractère définitif de l'annulation. Seul \action{Confirm cancellation} envoie la demande.}
+\regle{Retour}{Dans la fenêtre, \action{Keep delivery} revient au formulaire en conservant la saisie. Dans le formulaire, cette action revient à CLI-05 sans modifier la livraison.}
+\regle{Changement de statut}{Le serveur vérifie à nouveau le statut. Si l'enlèvement a commencé, il refuse l'annulation et l'interface affiche le nouvel état.}
+\regle{Résultat}{Après validation, le statut devient \action{Cancelled}. Le client peut consulter le détail ou sa liste. Pour réexpédier le colis, il doit créer une nouvelle livraison.}
+\end{document}

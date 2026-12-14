@@ -1,1 +1,14 @@
 .idea/
+
+# LaTeX temporary files
+*.aux
+*.log
+*.dvi
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Inkscape generated files
+svg-inkscape/
